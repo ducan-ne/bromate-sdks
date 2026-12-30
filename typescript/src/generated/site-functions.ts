@@ -29,6 +29,12 @@ export class SiteFunctions {
    */
   readonly gmail: Types.gmail.Gmail
   /**
+   * Google Ads. Google Ads: what campaigns cost and bring, and changes to them. `customer` is the `id` of
+   * one of `customers()`. Money is in the currency of the customer. `account` is always the number that
+   * the Google account has in Google's addresses, as in /u/1, and 0 unless given.
+   */
+  readonly googleads: Types.googleads.GoogleAds
+  /**
    * Google Analytics. Google Analytics 4: who comes to sites and apps, and what they do there. `property`
    * is the `id` of one of `properties()`. `account` is always the number that the Google account has in
    * Google's addresses, as in /u/1, and 0 unless given.
@@ -275,6 +281,23 @@ export class SiteFunctions {
       'reply',
       'send',
       'sendReply',
+    ])
+    this.googleads = functionsOf<Types.googleads.GoogleAds>(client, options, 'googleads', [
+      'accounts',
+      'customers',
+      'campaigns',
+      'adGroups',
+      'ads',
+      'keywords',
+      'searchTerms',
+      'negativeKeywords',
+      'daily',
+      'pause',
+      'enable',
+      'setBudget',
+      'addKeywords',
+      'addNegativeKeywords',
+      'removeKeywords',
     ])
     this.analytics = functionsOf<Types.analytics.Analytics>(client, options, 'analytics', [
       'accounts',
