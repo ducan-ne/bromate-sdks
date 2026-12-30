@@ -1,0 +1,34 @@
+{
+  "name": "bromate-cli",
+  "version": "0.1.0",
+  "description": "Work in the browsers of the people in your Bromate workspace, from a shell or a script",
+  "keywords": [
+    "agents",
+    "automation",
+    "browser",
+    "cdp",
+    "cli",
+    "mcp",
+    "playwright",
+    "puppeteer"
+  ],
+  "homepage": "https://bromate.co/docs/cli",
+  "bugs": "https://github.com/ducan-ne/bromate-sdks/issues",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ducan-ne/bromate-sdks.git",
+    "directory": "cli"
+  },
+  "bin": {
+    "bromate": "dist/main.js"
+  },
+  "files": [
+    "dist",
+    "THIRD-PARTY-NOTICES.md"
+  ],
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  }
+}
