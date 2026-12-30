@@ -66,6 +66,12 @@ export class SiteFunctions {
    */
   readonly maps: Types.maps.Maps
   /**
+   * Google Search Console. Google Search Console: how sites do in Google's search. `property` is one of
+   * `properties()`, such as `sc-domain:example.com` or `https://example.com/`. `account` is always the
+   * number that the account has in Google's addresses, as in /u/1, and 0 unless given.
+   */
+  readonly searchconsole: Types.searchconsole.SearchConsole
+  /**
    * Google Sheets. A spreadsheet is given by its address or its id. An address keeps the account that is
    * in it, as in `/spreadsheets/u/1/d/…`: an id is read as the first account of the browser. `sheet` is
    * one of its tabs, by its name as a text or by its gid as a number. Without it, it is the one in the
@@ -341,6 +347,15 @@ export class SiteFunctions {
       'save',
       'remove',
       'myReviews',
+    ])
+    this.searchconsole = functionsOf<Types.searchconsole.SearchConsole>(client, options, 'searchconsole', [
+      'accounts',
+      'properties',
+      'performance',
+      'indexing',
+      'pages',
+      'sitemaps',
+      'inspect',
     ])
     this.sheets = functionsOf<Types.sheets.Sheets>(client, options, 'sheets', [
       'sheets',
