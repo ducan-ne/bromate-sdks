@@ -138,6 +138,12 @@ export class SiteFunctions {
    * are those of California, as in Studio.
    */
   readonly youtubestudio: Types.youtubestudio.YouTubeStudio
+  /**
+   * Zalo. The chats of the user's own Zalo account, as far as this browser has them. `chat` is always its
+   * `id`, that of a person or of a group. The first call takes up to half a minute, as Zalo opens in the
+   * background.
+   */
+  readonly zalo: Types.zalo.Zalo
 
   constructor(client: Client, options?: SiteOptions) {
     this.amazon = functionsOf<Types.amazon.Amazon>(client, options, 'amazon', [
@@ -681,6 +687,17 @@ export class SiteFunctions {
       'planLiveStream',
       'liveStreams',
       'delete',
+    ])
+    this.zalo = functionsOf<Types.zalo.Zalo>(client, options, 'zalo', [
+      'me',
+      'chats',
+      'messages',
+      'friends',
+      'members',
+      'download',
+      'send',
+      'sendFile',
+      'unsend',
     ])
   }
 }
