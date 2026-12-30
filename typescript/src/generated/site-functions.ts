@@ -29,6 +29,12 @@ export class SiteFunctions {
    */
   readonly gmail: Types.gmail.Gmail
   /**
+   * Google Analytics. Google Analytics 4: who comes to sites and apps, and what they do there. `property`
+   * is the `id` of one of `properties()`. `account` is always the number that the Google account has in
+   * Google's addresses, as in /u/1, and 0 unless given.
+   */
+  readonly analytics: Types.analytics.Analytics
+  /**
    * Google Calendar. Times are texts such as `2026-03-10T15:00`, which is meant in the time zone of the
    * calendar, or `2026-03-10T15:00+01:00`, or a `Date`. A date alone, `2026-03-10`, is the whole day: as
    * an `end` or `to`, it is the last day, and still belongs to it. Events are found by their `id`, or by
@@ -269,6 +275,11 @@ export class SiteFunctions {
       'reply',
       'send',
       'sendReply',
+    ])
+    this.analytics = functionsOf<Types.analytics.Analytics>(client, options, 'analytics', [
+      'accounts',
+      'properties',
+      'report',
     ])
     this.calendar = functionsOf<Types.calendar.Calendar>(client, options, 'calendar', [
       'accounts',
