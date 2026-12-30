@@ -1,0 +1,3 @@
+# What `go build` leaves in the example's folder
+/examples/checking-prices/checking-prices
+/examples/checking-prices/checking-prices.exe

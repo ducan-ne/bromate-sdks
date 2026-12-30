@@ -1,0 +1,50 @@
+[project]
+name = "bromate-sdk"
+version = "0.1.0"
+description = "Work in the browsers of the people in your Bromate workspace, from your own programs"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = ["anyio>=4", "httpx>=0.28,<1"]
+keywords = ["agents", "automation", "browser", "cdp", "playwright"]
+classifiers = ["Typing :: Typed"]
+
+[project.urls]
+Documentation = "https://bromate.co/docs/python"
+Source = "https://github.com/ducan-ne/bromate-sdks"
+
+[dependency-groups]
+dev = ["pyright>=1.1.414", "pytest>=9.2", "ruff>=0.17.8"]
+
+[build-system]
+requires = ["uv_build>=0.8.23"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "bromate"
+
+[tool.uv]
+# As with npm packages: nothing that is younger than three days.
+exclude-newer = "2026-12-20T00:00:00Z"
+
+[tool.pyright]
+typeCheckingMode = "strict"
+include = ["src", "tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint.per-file-ignores]
+"src/bromate/_generated/*" = ["E501", "I", "RUF036"]
+
+[tool.ruff.lint]
+select = ["ASYNC", "B", "E", "F", "I", "RUF", "SIM", "UP"]
+ignore = [
+  "ASYNC109", # A timeout is httpx's to keep.
+  "ASYNC110", # Nothing tells when a handoff is answered, so it is asked for again.
+  "RUF001", # The contract writes with real apostrophes.
+  "RUF002",
+]

@@ -1,0 +1,3413 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Bromate",
+    "version": "1",
+    "description": "Work in the browsers of the people in your workspace, from your own programs."
+  },
+  "paths": {
+    "/v1/browsers": {
+      "get": {
+        "tags": ["browsers"],
+        "operationId": "browsers.list",
+        "parameters": [],
+        "security": [
+          {
+            "key": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Browser"
+                      }
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the request is missing or wrong. `message` says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing or wrong, or it was removed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          }
+        },
+        "description": "The browsers this key may use, whether they are online or not.",
+        "summary": "List browsers"
+      }
+    },
+    "/v1/browsers/{id}": {
+      "get": {
+        "tags": ["browsers"],
+        "operationId": "browsers.get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The browser’s id.",
+              "examples": ["0b7a3c1e-52d4-4f0a-9c3e-6d1f8e2b7a90"]
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "key": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A browser that is connected to Bromate.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Browser"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the request is missing or wrong. `message` says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing or wrong, or it was removed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no such browser, or you don’t see it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrowserNotFound"
+                }
+              }
+            }
+          }
+        },
+        "description": "What it is called, whether it is online, and what you may do with it.",
+        "summary": "Get a browser"
+      },
+      "patch": {
+        "tags": ["browsers"],
+        "operationId": "browsers.update",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The browser’s id.",
+              "examples": ["0b7a3c1e-52d4-4f0a-9c3e-6d1f8e2b7a90"]
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "key": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A browser that is connected to Bromate.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Browser"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the request is missing or wrong. `message` says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing or wrong, or it was removed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You see the browser, and may not do this with it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotAllowed"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no such browser, or you don’t see it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrowserNotFound"
+                }
+              }
+            }
+          }
+        },
+        "description": "Changes what is given, and leaves the rest. It takes `manage` access.",
+        "summary": "Rename or share a browser",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BrowserUpdate"
+              }
+            }
+          },
+          "required": true
+        }
+      },
+      "delete": {
+        "tags": ["browsers"],
+        "operationId": "browsers.remove",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The browser’s id.",
+              "examples": ["0b7a3c1e-52d4-4f0a-9c3e-6d1f8e2b7a90"]
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "key": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "<No Content>"
+          },
+          "400": {
+            "description": "Something in the request is missing or wrong. `message` says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing or wrong, or it was removed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You see the browser, and may not do this with it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotAllowed"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no such browser, or you don’t see it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrowserNotFound"
+                }
+              }
+            }
+          }
+        },
+        "description": "Disconnects it from Bromate. The browser itself stays as it is, and its owner can connect it again. It takes `manage` access.",
+        "summary": "Remove a browser"
+      }
+    },
+    "/v1/sessions": {
+      "post": {
+        "tags": ["sessions"],
+        "operationId": "sessions.create",
+        "parameters": [],
+        "security": [
+          {
+            "key": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A program’s time in a browser, with the tabs it opened. It is over when it is ended, and ten minutes after the program disconnected or an agent’s last script in it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the request is missing or wrong. `message` says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing or wrong, or it was removed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You see the browser, and may not do this with it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotAllowed"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no such browser, or you don’t see it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrowserNotFound"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The browser is private, so only devices that were let in at the browser can work in it. | The browser isn’t connected to Bromate now.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/BrowserIsPrivate"
+                    },
+                    {
+                      "$ref": "#/components/schemas/BrowserOffline"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "This key has as many sessions open as it may.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManySessions"
+                }
+              }
+            }
+          }
+        },
+        "description": "Starts working in a browser. Connect to the `cdpUrl` of the session, and open pages there.",
+        "summary": "Start a session",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewSession"
+              }
+            }
+          },
+          "required": true
+        }
+      },
+      "get": {
+        "tags": ["sessions"],
+        "operationId": "sessions.list",
+        "parameters": [],
+        "security": [
+          {
+            "key": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Session"
+                      }
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the request is missing or wrong. `message` says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing or wrong, or it was removed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          }
+        },
+        "description": "The sessions this key started that aren’t over.",
+        "summary": "List sessions"
+      }
+    },
+    "/v1/sessions/{id}": {
+      "get": {
+        "tags": ["sessions"],
+        "operationId": "sessions.get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The session’s id.",
+              "examples": ["c1d9e6f4-0a7b-4b52-8f3d-9e5a2c7b1f08"]
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "key": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A program’s time in a browser, with the tabs it opened. It is over when it is ended, and ten minutes after the program disconnected or an agent’s last script in it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Session"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the request is missing or wrong. `message` says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing or wrong, or it was removed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The session is over, or another key opened it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionNotFound"
+                }
+              }
+            }
+          }
+        },
+        "description": "Where to connect to it, and whether a program is there now.",
+        "summary": "Get a session"
+      },
+      "delete": {
+        "tags": ["sessions"],
+        "operationId": "sessions.end",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The session’s id.",
+              "examples": ["c1d9e6f4-0a7b-4b52-8f3d-9e5a2c7b1f08"]
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "key": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "<No Content>"
+          },
+          "400": {
+            "description": "Something in the request is missing or wrong. `message` says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing or wrong, or it was removed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The session is over, or another key opened it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionNotFound"
+                }
+              }
+            }
+          }
+        },
+        "description": "Closes the tabs it opened, and disconnects the program.",
+        "summary": "End a session",
+        "x-bromate-sdk": {
+          "endsBlock": true
+        }
+      }
+    },
+    "/v1/sessions/{sessionId}/handoffs": {
+      "post": {
+        "tags": ["sessions.handoffs"],
+        "operationId": "sessions.handoffs.create",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The session’s id.",
+              "examples": ["c1d9e6f4-0a7b-4b52-8f3d-9e5a2c7b1f08"]
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "key": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Something a program needs a person for, in the page it is in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Handoff"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the request is missing or wrong. `message` says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing or wrong, or it was removed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The session is over, or another key opened it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionNotFound"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "No program is connected to the session, or it has no page open.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoPage"
+                }
+              }
+            }
+          }
+        },
+        "description": "Asks the members of the workspace to do something in the page the program used last. Stay connected, and wait for the answer. A session has one handoff at a time: another one ends the one before.",
+        "summary": "Ask a person for help",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewHandoff"
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/v1/sessions/{sessionId}/handoffs/{id}": {
+      "get": {
+        "tags": ["sessions.handoffs"],
+        "operationId": "sessions.handoffs.get",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The session’s id.",
+              "examples": ["c1d9e6f4-0a7b-4b52-8f3d-9e5a2c7b1f08"]
+            },
+            "required": true
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The handoff’s id.",
+              "examples": ["7e2f4b8a-3c6d-4e19-a5b0-1d8c9f6e3a27"]
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "key": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Something a program needs a person for, in the page it is in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Handoff"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the request is missing or wrong. `message` says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing or wrong, or it was removed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The session is over, or another key opened it. | Nothing was asked with this id in this session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/SessionNotFound"
+                    },
+                    {
+                      "$ref": "#/components/schemas/HandoffNotFound"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "description": "What came of it so far.",
+        "summary": "Get a handoff",
+        "x-bromate-sdk": {
+          "waitsWhile": {
+            "field": "status",
+            "value": "waiting"
+          }
+        }
+      }
+    },
+    "/v1/sessions/{sessionId}/downloads": {
+      "get": {
+        "tags": ["sessions.downloads"],
+        "operationId": "sessions.downloads.list",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The session’s id.",
+              "examples": ["c1d9e6f4-0a7b-4b52-8f3d-9e5a2c7b1f08"]
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "key": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Download"
+                      }
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the request is missing or wrong. `message` says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing or wrong, or it was removed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The session is over, or another key opened it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionNotFound"
+                }
+              }
+            }
+          }
+        },
+        "description": "The files that pages of the session downloaded, newest first. A download is there once Bromate has its file, or it is clear that there won’t be one.",
+        "summary": "List downloads"
+      }
+    },
+    "/v1/sessions/{sessionId}/downloads/{id}": {
+      "get": {
+        "tags": ["sessions.downloads"],
+        "operationId": "sessions.downloads.get",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The session’s id.",
+              "examples": ["c1d9e6f4-0a7b-4b52-8f3d-9e5a2c7b1f08"]
+            },
+            "required": true
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The download’s id.",
+              "examples": ["4d9b1f67-8e2c-4a35-b7d0-62f3a1c8e954"]
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "key": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A file that a page of a session downloaded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Download"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the request is missing or wrong. `message` says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing or wrong, or it was removed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The session is over, or another key opened it. | There is no such download in this session, or it isn’t over yet.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/SessionNotFound"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DownloadNotFound"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "description": "Whether there is a file, and where to get it.",
+        "summary": "Get a download"
+      }
+    },
+    "/v1/sessions/{sessionId}/files": {
+      "get": {
+        "tags": ["sessions.files"],
+        "operationId": "sessions.files.list",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The session’s id.",
+              "examples": ["c1d9e6f4-0a7b-4b52-8f3d-9e5a2c7b1f08"]
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "key": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SessionFile"
+                      }
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the request is missing or wrong. `message` says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing or wrong, or it was removed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The session is over, or another key opened it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionNotFound"
+                }
+              }
+            }
+          }
+        },
+        "description": "The files of the session, in all of its folders, up to 10,000. What pages downloaded is in the session’s downloads.",
+        "summary": "List files"
+      }
+    },
+    "/v1/sessions/{sessionId}/files/content": {
+      "get": {
+        "tags": ["sessions.files"],
+        "operationId": "sessions.files.read",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The session’s id.",
+              "examples": ["c1d9e6f4-0a7b-4b52-8f3d-9e5a2c7b1f08"]
+            },
+            "required": true
+          },
+          {
+            "name": "path",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Where the file is, such as `/prices/shoes.csv`.",
+              "examples": ["/prices/shoes.csv"]
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "key": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                },
+                "x-effect-stream": {
+                  "encoding": "uint8array"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the request is missing or wrong. `message` says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing or wrong, or it was removed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The session is over, or another key opened it. | There is no such file in this session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/SessionNotFound"
+                    },
+                    {
+                      "$ref": "#/components/schemas/FileNotFound"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "This can’t be done with the file. `reason` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileRefused"
+                }
+              }
+            }
+          }
+        },
+        "description": "Answers with what is in the file.",
+        "summary": "Read a file"
+      },
+      "put": {
+        "tags": ["sessions.files"],
+        "operationId": "sessions.files.write",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The session’s id.",
+              "examples": ["c1d9e6f4-0a7b-4b52-8f3d-9e5a2c7b1f08"]
+            },
+            "required": true
+          },
+          {
+            "name": "path",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Where the file is, such as `/prices/shoes.csv`.",
+              "examples": ["/prices/shoes.csv"]
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "key": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "<No Content>"
+          },
+          "400": {
+            "description": "Something in the request is missing or wrong. `message` says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing or wrong, or it was removed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The session is over, or another key opened it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionNotFound"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "This can’t be done with the file. `reason` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileRefused"
+                }
+              }
+            }
+          }
+        },
+        "description": "Makes the file, with the folders it is in, or replaces what is in it. A request has 25 MB at most: for a larger file, make an upload.",
+        "summary": "Write a file",
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              },
+              "x-effect-stream": {
+                "encoding": "uint8array"
+              }
+            }
+          },
+          "required": true
+        }
+      },
+      "delete": {
+        "tags": ["sessions.files"],
+        "operationId": "sessions.files.remove",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The session’s id.",
+              "examples": ["c1d9e6f4-0a7b-4b52-8f3d-9e5a2c7b1f08"]
+            },
+            "required": true
+          },
+          {
+            "name": "path",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Where the file is, such as `/prices/shoes.csv`.",
+              "examples": ["/prices/shoes.csv"]
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "key": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "<No Content>"
+          },
+          "400": {
+            "description": "Something in the request is missing or wrong. `message` says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing or wrong, or it was removed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The session is over, or another key opened it. | There is no such file in this session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/SessionNotFound"
+                    },
+                    {
+                      "$ref": "#/components/schemas/FileNotFound"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "This can’t be done with the file. `reason` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileRefused"
+                }
+              }
+            }
+          }
+        },
+        "description": "Deletes the file, or a folder with all that is in it.",
+        "summary": "Delete a file"
+      }
+    },
+    "/v1/sessions/{sessionId}/files/uploads": {
+      "post": {
+        "tags": ["sessions.files"],
+        "operationId": "sessions.files.createUpload",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The session’s id.",
+              "examples": ["c1d9e6f4-0a7b-4b52-8f3d-9e5a2c7b1f08"]
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "key": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Where to put a file, in parts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Upload"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the request is missing or wrong. `message` says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing or wrong, or it was removed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The session is over, or another key opened it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionNotFound"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "This can’t be done with the file. `reason` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileRefused"
+                }
+              }
+            }
+          }
+        },
+        "description": "Answers with where to put a file of up to 1 GB, in parts. Send each part with `PUT`, in any order. The file is there once the last of them was answered. The addresses need no key, so you can give them to whoever has the file: a web page, or `curl -T`.",
+        "summary": "Make an upload",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewUpload"
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/v1/sessions/{sessionId}/tables/query": {
+      "post": {
+        "tags": ["sessions.tables"],
+        "operationId": "sessions.tables.rows",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The session’s id.",
+              "examples": ["c1d9e6f4-0a7b-4b52-8f3d-9e5a2c7b1f08"]
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "key": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rows of a table.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoundRows"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the request is missing or wrong. `message` says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing or wrong, or it was removed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The session is over, or another key opened it. | There is no such file in this session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/SessionNotFound"
+                    },
+                    {
+                      "$ref": "#/components/schemas/FileNotFound"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "This can’t be done with the file. `reason` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileRefused"
+                }
+              }
+            }
+          }
+        },
+        "description": "Answers with the rows of a CSV or TSV file, or only with those that have the values you ask for, up to 10,000. For all of a longer table, read the file.",
+        "summary": "Find rows",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskedRows"
+              }
+            }
+          },
+          "required": true
+        },
+        "x-bromate-sdk": {
+          "onlyAsks": true
+        }
+      }
+    },
+    "/v1/sessions/{sessionId}/tables/rows": {
+      "post": {
+        "tags": ["sessions.tables"],
+        "operationId": "sessions.tables.append",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The session’s id.",
+              "examples": ["c1d9e6f4-0a7b-4b52-8f3d-9e5a2c7b1f08"]
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "key": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What came of a change to a table.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangedRows"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the request is missing or wrong. `message` says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing or wrong, or it was removed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The session is over, or another key opened it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionNotFound"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "This can’t be done with the file. `reason` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileRefused"
+                }
+              }
+            }
+          }
+        },
+        "description": "Adds rows to the end of a CSV or TSV file, and makes the file if there is none. A column that is new goes behind the others. What others write at the same time isn’t lost.",
+        "summary": "Add rows",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewRows"
+              }
+            }
+          },
+          "required": true
+        }
+      },
+      "put": {
+        "tags": ["sessions.tables"],
+        "operationId": "sessions.tables.upsert",
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The session’s id.",
+              "examples": ["c1d9e6f4-0a7b-4b52-8f3d-9e5a2c7b1f08"]
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "key": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What came of a change to a table.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangedRows"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the request is missing or wrong. `message` says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing or wrong, or it was removed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The session is over, or another key opened it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionNotFound"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "This can’t be done with the file. `reason` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileRefused"
+                }
+              }
+            }
+          }
+        },
+        "description": "Changes the rows that have the same values in the `key` columns, and adds those that aren’t there. Columns you leave out stay as they are. Doing it twice adds nothing twice.",
+        "summary": "Change or add rows",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertedRows"
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/v1/scrape": {
+      "post": {
+        "tags": ["scrape"],
+        "operationId": "scrape",
+        "parameters": [],
+        "security": [
+          {
+            "key": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What a page had to say. Bromate doesn’t keep it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScrapedPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the request is missing or wrong. `message` says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing or wrong, or it was removed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You see the browser, and may not do this with it. | This key only calls functions of sites, and doesn’t work in pages.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/NotAllowed"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PagesNotAllowed"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no such browser, or you don’t see it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrowserNotFound"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "No browser was given, and there isn’t exactly one online that this key may use. | The browser is private, so only devices that were let in at the browser can work in it. | The browser isn’t connected to Bromate now.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/BrowserNeeded"
+                    },
+                    {
+                      "$ref": "#/components/schemas/BrowserIsPrivate"
+                    },
+                    {
+                      "$ref": "#/components/schemas/BrowserOffline"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The browser couldn’t read the page. `reason` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageNotRead"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "This key has as many sessions open as it may.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManySessions"
+                }
+              }
+            }
+          }
+        },
+        "description": "Opens the page in a tab of its own, reads it as the person sees it who uses the browser, with their logins, and closes the tab. While it goes on it counts as one of the key’s sessions.",
+        "summary": "Read a page",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewScrape"
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/v1/sites": {
+      "get": {
+        "tags": ["sites"],
+        "operationId": "sites.list",
+        "parameters": [],
+        "security": [
+          {
+            "key": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Site"
+                      }
+                    }
+                  },
+                  "required": ["data"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the request is missing or wrong. `message` says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing or wrong, or it was removed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          }
+        },
+        "description": "The sites that functions are built in for, with what this key may do on each.",
+        "summary": "List sites"
+      }
+    },
+    "/v1/sites/{site}/{name}": {
+      "post": {
+        "tags": ["sites"],
+        "operationId": "sites.call",
+        "parameters": [
+          {
+            "name": "site",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "What the site is called here.",
+              "examples": ["gmail"]
+            },
+            "required": true
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "What the function of the site is called.",
+              "examples": ["list"]
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "key": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What came of a call.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteAnswer"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The function doesn’t take what is in `args`. `message` says why. | Something in the request is missing or wrong. `message` says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/WrongArguments"
+                    },
+                    {
+                      "$ref": "#/components/schemas/InvalidRequest"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing or wrong, or it was removed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "You see the browser, and may not do this with it. | This key may not do that on the site.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/NotAllowed"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SiteNotAllowed"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no such site, or it has no such function. `message` has the names there are. | There is no such browser, or you don’t see it. | The session is over, or another key opened it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/SiteFunctionNotFound"
+                    },
+                    {
+                      "$ref": "#/components/schemas/BrowserNotFound"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SessionNotFound"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "No browser was given, and there isn’t exactly one online that this key may use. | The browser is private, so only devices that were let in at the browser can work in it. | The browser isn’t connected to Bromate now. | A program is connected to the session over CDP. | Nobody is signed in to the site in this browser. | A person stopped it or works there now, it took too long, or the browser went away. Nothing was sent or changed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/BrowserNeeded"
+                    },
+                    {
+                      "$ref": "#/components/schemas/BrowserIsPrivate"
+                    },
+                    {
+                      "$ref": "#/components/schemas/BrowserOffline"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SessionInUse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/NotSignedIn"
+                    },
+                    {
+                      "$ref": "#/components/schemas/CallStopped"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "It isn’t known whether the site did it. Don’t send this again before you looked, or it may be done twice.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaybeSent"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "It would send something, and this key has to ask a person first. Nothing was sent. After a yes, send the same again with `confirmed`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NeedsConfirmation"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "This key has as many sessions open as it may.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TooManySessions"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The site refused, or answered with something else than expected.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteFailed"
+                }
+              }
+            }
+          }
+        },
+        "description": "Does one thing on a site as the person who uses the browser, with their login there, and answers with what came of it. The browser asks the site as the site’s own pages do. It needs no session first.",
+        "summary": "Call a function of a site",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewSiteCall"
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Unauthorized": {
+        "type": "object",
+        "properties": {
+          "_tag": {
+            "type": "string",
+            "enum": ["Unauthorized"]
+          },
+          "message": {
+            "type": "string",
+            "description": "What is wrong, for a person to read.",
+            "examples": ["This needs a valid key, or someone who is signed in."]
+          }
+        },
+        "required": ["_tag", "message"],
+        "description": "The key is missing or wrong, or it was removed."
+      },
+      "SiteFailed": {
+        "type": "object",
+        "properties": {
+          "_tag": {
+            "type": "string",
+            "enum": ["SiteFailed"]
+          },
+          "message": {
+            "type": "string",
+            "description": "What is wrong, for a person to read.",
+            "examples": ["gmail.read: There is no conversation with this id."]
+          }
+        },
+        "required": ["_tag", "message"],
+        "description": "The site refused, or answered with something else than expected."
+      },
+      "MaybeSent": {
+        "type": "object",
+        "properties": {
+          "_tag": {
+            "type": "string",
+            "enum": ["MaybeSent"]
+          },
+          "message": {
+            "type": "string",
+            "description": "What is wrong, for a person to read.",
+            "examples": [
+              "gmail.send: Nobody knows whether it was sent. Look on the site before you call this again."
+            ]
+          }
+        },
+        "required": ["_tag", "message"],
+        "description": "It isn’t known whether the site did it. Don’t send this again before you looked, or it may be done twice."
+      },
+      "TooManySessions": {
+        "type": "object",
+        "properties": {
+          "_tag": {
+            "type": "string",
+            "enum": ["TooManySessions"]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "How many it may have open at a time.",
+            "examples": [10]
+          },
+          "message": {
+            "type": "string",
+            "description": "What is wrong, for a person to read.",
+            "examples": [
+              "This key has as many sessions open as it may. End one, or let it have more under “Who has access” in Bromate."
+            ]
+          }
+        },
+        "required": ["_tag", "limit", "message"],
+        "description": "This key has as many sessions open as it may."
+      },
+      "NeedsConfirmation": {
+        "type": "object",
+        "properties": {
+          "_tag": {
+            "type": "string",
+            "enum": ["NeedsConfirmation"]
+          },
+          "message": {
+            "type": "string",
+            "description": "What is wrong, for a person to read.",
+            "examples": [
+              "This would reach other people, and this key has to ask first. Nothing was sent. Ask a person, and send the same again with `confirmed: true`."
+            ]
+          }
+        },
+        "required": ["_tag", "message"],
+        "description": "It would send something, and this key has to ask a person first. Nothing was sent. After a yes, send the same again with `confirmed`."
+      },
+      "SiteNotAllowed": {
+        "type": "object",
+        "properties": {
+          "_tag": {
+            "type": "string",
+            "enum": ["SiteNotAllowed"]
+          },
+          "site": {
+            "type": "string",
+            "description": "What the site is called here.",
+            "examples": ["gmail"]
+          },
+          "needs": {
+            "type": "string",
+            "enum": ["read", "change", "send"],
+            "title": "SiteLevel",
+            "description": "What the key would have to be allowed there: to `read`, to `change` what only the user sees, or to `send` something to others.",
+            "examples": ["change"]
+          },
+          "message": {
+            "type": "string",
+            "description": "What is wrong, for a person to read.",
+            "examples": [
+              "gmail.reply needs the level “Change” on this site. A member can allow it under “Who has access” in Bromate."
+            ]
+          }
+        },
+        "required": ["_tag", "site", "needs", "message"],
+        "description": "This key may not do that on the site."
+      },
+      "NotAllowed": {
+        "type": "object",
+        "properties": {
+          "_tag": {
+            "type": "string",
+            "enum": ["NotAllowed"]
+          },
+          "needs": {
+            "type": "string",
+            "enum": ["view", "control", "manage"],
+            "title": "BrowserAccess",
+            "description": "The access it takes.",
+            "examples": ["control"]
+          },
+          "message": {
+            "type": "string",
+            "description": "What is wrong, for a person to read.",
+            "examples": ["This takes more access to the browser than you have."]
+          }
+        },
+        "required": ["_tag", "needs", "message"],
+        "description": "You see the browser, and may not do this with it."
+      },
+      "CallStopped": {
+        "type": "object",
+        "properties": {
+          "_tag": {
+            "type": "string",
+            "enum": ["CallStopped"]
+          },
+          "message": {
+            "type": "string",
+            "description": "What is wrong, for a person to read.",
+            "examples": ["Someone stopped it in Bromate. Nothing was sent or changed."]
+          }
+        },
+        "required": ["_tag", "message"],
+        "description": "A person stopped it or works there now, it took too long, or the browser went away. Nothing was sent or changed."
+      },
+      "NotSignedIn": {
+        "type": "object",
+        "properties": {
+          "_tag": {
+            "type": "string",
+            "enum": ["NotSignedIn"]
+          },
+          "site": {
+            "type": "string",
+            "description": "What the site is called here.",
+            "examples": ["gmail"]
+          },
+          "url": {
+            "type": "string",
+            "description": "Where to sign in, in this browser.",
+            "examples": ["https://mail.google.com"]
+          },
+          "message": {
+            "type": "string",
+            "description": "What is wrong, for a person to read.",
+            "examples": ["The browser isn’t signed in to Gmail. Sign in there at https://mail.google.com."]
+          }
+        },
+        "required": ["_tag", "site", "url", "message"],
+        "description": "Nobody is signed in to the site in this browser."
+      },
+      "SessionInUse": {
+        "type": "object",
+        "properties": {
+          "_tag": {
+            "type": "string",
+            "enum": ["SessionInUse"]
+          },
+          "message": {
+            "type": "string",
+            "description": "What is wrong, for a person to read.",
+            "examples": [
+              "A program is connected to this session over CDP. Disconnect it first, or call the function in another session."
+            ]
+          }
+        },
+        "required": ["_tag", "message"],
+        "description": "A program is connected to the session over CDP."
+      },
+      "BrowserOffline": {
+        "type": "object",
+        "properties": {
+          "_tag": {
+            "type": "string",
+            "enum": ["BrowserOffline"]
+          },
+          "id": {
+            "type": "string",
+            "description": "The browser’s id.",
+            "examples": ["0b7a3c1e-52d4-4f0a-9c3e-6d1f8e2b7a90"]
+          },
+          "message": {
+            "type": "string",
+            "description": "What is wrong, for a person to read.",
+            "examples": ["The browser is offline. Try again when it is back."]
+          }
+        },
+        "required": ["_tag", "id", "message"],
+        "description": "The browser isn’t connected to Bromate now."
+      },
+      "BrowserIsPrivate": {
+        "type": "object",
+        "properties": {
+          "_tag": {
+            "type": "string",
+            "enum": ["BrowserIsPrivate"]
+          },
+          "id": {
+            "type": "string",
+            "description": "The browser’s id.",
+            "examples": ["0b7a3c1e-52d4-4f0a-9c3e-6d1f8e2b7a90"]
+          },
+          "message": {
+            "type": "string",
+            "description": "What is wrong, for a person to read.",
+            "examples": [
+              "This browser is private: only devices that were let in at the browser can work in it. On such a computer, agents work in it with `bromate mcp`, and programs with `bromate cdp`. Or use another browser."
+            ]
+          }
+        },
+        "required": ["_tag", "id", "message"],
+        "description": "The browser is private, so only devices that were let in at the browser can work in it."
+      },
+      "BrowserNeeded": {
+        "type": "object",
+        "properties": {
+          "_tag": {
+            "type": "string",
+            "enum": ["BrowserNeeded"]
+          },
+          "message": {
+            "type": "string",
+            "description": "What is wrong, for a person to read.",
+            "examples": [
+              "Say which browser, with `browserId`. It can only be left out while exactly one that this key may use is online."
+            ]
+          }
+        },
+        "required": ["_tag", "message"],
+        "description": "No browser was given, and there isn’t exactly one online that this key may use."
+      },
+      "InvalidRequest": {
+        "type": "object",
+        "properties": {
+          "_tag": {
+            "type": "string",
+            "enum": ["InvalidRequest"]
+          },
+          "message": {
+            "type": "string",
+            "description": "What is wrong, for a person to read.",
+            "examples": ["browserId: Missing key"]
+          }
+        },
+        "required": ["_tag", "message"],
+        "description": "Something in the request is missing or wrong. `message` says what."
+      },
+      "WrongArguments": {
+        "type": "object",
+        "properties": {
+          "_tag": {
+            "type": "string",
+            "enum": ["WrongArguments"]
+          },
+          "message": {
+            "type": "string",
+            "description": "What is wrong, for a person to read.",
+            "examples": ["gmail.list: `limit` takes a number."]
+          }
+        },
+        "required": ["_tag", "message"],
+        "description": "The function doesn’t take what is in `args`. `message` says why."
+      },
+      "SessionNotFound": {
+        "type": "object",
+        "properties": {
+          "_tag": {
+            "type": "string",
+            "enum": ["SessionNotFound"]
+          },
+          "id": {
+            "type": "string",
+            "description": "The session’s id.",
+            "examples": ["c1d9e6f4-0a7b-4b52-8f3d-9e5a2c7b1f08"]
+          },
+          "message": {
+            "type": "string",
+            "description": "What is wrong, for a person to read.",
+            "examples": ["There is no such session. It is over, or another key opened it."]
+          }
+        },
+        "required": ["_tag", "id", "message"],
+        "description": "The session is over, or another key opened it."
+      },
+      "BrowserNotFound": {
+        "type": "object",
+        "properties": {
+          "_tag": {
+            "type": "string",
+            "enum": ["BrowserNotFound"]
+          },
+          "id": {
+            "type": "string",
+            "description": "The browser’s id.",
+            "examples": ["0b7a3c1e-52d4-4f0a-9c3e-6d1f8e2b7a90"]
+          },
+          "message": {
+            "type": "string",
+            "description": "What is wrong, for a person to read.",
+            "examples": ["There is no such browser, or it isn’t shared with you."]
+          }
+        },
+        "required": ["_tag", "id", "message"],
+        "description": "There is no such browser, or you don’t see it."
+      },
+      "SiteFunctionNotFound": {
+        "type": "object",
+        "properties": {
+          "_tag": {
+            "type": "string",
+            "enum": ["SiteFunctionNotFound"]
+          },
+          "message": {
+            "type": "string",
+            "description": "What is wrong, for a person to read.",
+            "examples": ["gmail has no function `find`. It has: accounts, list, search, read, send."]
+          }
+        },
+        "required": ["_tag", "message"],
+        "description": "There is no such site, or it has no such function. `message` has the names there are."
+      },
+      "SiteAnswer": {
+        "type": "object",
+        "properties": {
+          "browserId": {
+            "type": "string",
+            "description": "The browser it was done in."
+          },
+          "sessionId": {
+            "type": "string",
+            "description": "The session it was done in. Files that the function saved are among its files."
+          },
+          "result": {
+            "description": "What the function answered. For one that opens a page it is an object with its `url`, and the page stays open in the session."
+          }
+        },
+        "required": ["browserId", "sessionId", "result"],
+        "description": "What came of a call.",
+        "examples": [
+          {
+            "browserId": "0b7a3c1e-52d4-4f0a-9c3e-6d1f8e2b7a90",
+            "sessionId": "c1d9e6f4-0a7b-4b52-8f3d-9e5a2c7b1f08",
+            "result": {
+              "threads": [
+                {
+                  "threadId": "18c2f0a4b7d9e613",
+                  "subject": "Lunch on Friday?",
+                  "snippet": "Does one o’clock suit you?",
+                  "date": "2026-12-24T09:00:00.000Z",
+                  "people": [
+                    {
+                      "name": "Ada",
+                      "email": "ada@example.com"
+                    }
+                  ],
+                  "unread": true
+                }
+              ],
+              "next": 10
+            }
+          }
+        ]
+      },
+      "NewSiteCall": {
+        "type": "object",
+        "properties": {
+          "args": {
+            "type": "array",
+            "description": "What the function takes, in the order in which it takes it. Leave it out for nothing."
+          },
+          "browserId": {
+            "type": "string",
+            "description": "The browser whose logins it works with. It can be left out while only one that this key may use is online."
+          },
+          "sessionId": {
+            "type": "string",
+            "description": "The session to do it in, whose files the function finds. Without it, all calls of this key in a browser share a session, which ends ten minutes after the last one."
+          },
+          "confirmed": {
+            "type": "boolean",
+            "description": "Whether a person said yes to this call. It takes that to send something with a key that has to ask first."
+          }
+        },
+        "description": "What to give a function of a site, and where to call it.",
+        "examples": [
+          {
+            "args": [
+              {
+                "limit": 10
+              }
+            ]
+          }
+        ]
+      },
+      "Site": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "What the site is called here.",
+            "examples": ["gmail"]
+          },
+          "title": {
+            "type": "string",
+            "description": "What people call it.",
+            "examples": ["Gmail"]
+          },
+          "access": {
+            "type": "string",
+            "enum": ["none", "read", "change", "ask", "send"],
+            "title": "SiteAccess",
+            "description": "What this key may do there. Each allows what comes before it as well: `none`, `read`, `change` what only the user sees, `ask` to send something to others once a person said yes, and `send`.",
+            "examples": ["ask"]
+          }
+        },
+        "required": ["name", "title", "access"],
+        "description": "A site that functions are built in for."
+      },
+      "PageNotRead": {
+        "type": "object",
+        "properties": {
+          "_tag": {
+            "type": "string",
+            "enum": ["PageNotRead"]
+          },
+          "reason": {
+            "type": "string",
+            "enum": ["unreachable", "timeout", "not_a_page", "too_large", "stopped"],
+            "title": "PageNotReadReason",
+            "description": "`unreachable`: the browser didn’t get to the site. `timeout`: the page, or what to wait for, didn’t come in time. `not_a_page`: it is a file, such as a PDF. `too_large`: there is more than fits into an answer. `stopped`: a person stopped it, or the browser went offline.",
+            "examples": ["timeout"]
+          },
+          "message": {
+            "type": "string",
+            "description": "What is wrong, for a person to read.",
+            "examples": ["The page didn’t come in time."]
+          }
+        },
+        "required": ["_tag", "reason", "message"],
+        "description": "The browser couldn’t read the page. `reason` says why."
+      },
+      "PagesNotAllowed": {
+        "type": "object",
+        "properties": {
+          "_tag": {
+            "type": "string",
+            "enum": ["PagesNotAllowed"]
+          },
+          "message": {
+            "type": "string",
+            "description": "What is wrong, for a person to read.",
+            "examples": [
+              "This key only calls functions of sites, and doesn’t work in pages. A member can change that under “Who has access” in Bromate."
+            ]
+          }
+        },
+        "required": ["_tag", "message"],
+        "description": "This key only calls functions of sites, and doesn’t work in pages."
+      },
+      "ScrapedPage": {
+        "type": "object",
+        "properties": {
+          "browserId": {
+            "type": "string",
+            "description": "The browser it was read in."
+          },
+          "url": {
+            "type": "string",
+            "description": "Where the page is, after the site sent the browser elsewhere."
+          },
+          "statusCode": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the site answered with: `200`, or `404` with the page it has for that. `null` when it isn’t known, as for a page the browser had already."
+          },
+          "title": {
+            "type": "string",
+            "description": "The title of the page. It is empty when it has none."
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the page says it is about."
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The language the page says it is in, such as `en` or `pt-BR`."
+          },
+          "markdown": {
+            "type": "string",
+            "description": "What the page says, as Markdown. Only there when it was asked for."
+          },
+          "html": {
+            "type": "string",
+            "description": "What the page says, as HTML without scripts, styles and classes. Only there when it was asked for."
+          },
+          "rawHtml": {
+            "type": "string",
+            "description": "The HTML of the page as it was when it was read, with everything in it. Only there when it was asked for."
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScrapedLink"
+            },
+            "description": "Where the page leads to, each address once. Only there when it was asked for."
+          },
+          "screenshot": {
+            "type": "string",
+            "description": "A picture of the whole page, as a JPEG in base64. Only there when it was asked for."
+          }
+        },
+        "required": ["browserId", "url", "statusCode", "title", "description", "language"],
+        "description": "What a page had to say. Bromate doesn’t keep it.",
+        "examples": [
+          {
+            "browserId": "0b7a3c1e-52d4-4f0a-9c3e-6d1f8e2b7a90",
+            "url": "https://example.com/pricing",
+            "statusCode": 200,
+            "title": "Pricing",
+            "description": "What it costs",
+            "language": "en",
+            "markdown": "# Pricing\n\n| Plan | Price |\n| --- | --- |\n| Team | $20 |",
+            "links": [
+              {
+                "url": "https://example.com/signup",
+                "text": "Get started"
+              }
+            ]
+          }
+        ]
+      },
+      "ScrapedLink": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Where it leads."
+          },
+          "text": {
+            "type": "string",
+            "description": "What it says. It is empty when it says nothing."
+          }
+        },
+        "required": ["url", "text"],
+        "description": "A link of a page."
+      },
+      "NewScrape": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "maxLength": 8000,
+            "format": "uri",
+            "description": "The page to read, with `https://` or `http://`."
+          },
+          "browserId": {
+            "type": "string",
+            "description": "The browser to read it in. It can be left out while only one that this key may use is online."
+          },
+          "formats": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["markdown", "html", "rawHtml", "links", "screenshot"],
+              "title": "ScrapeFormat"
+            },
+            "minItems": 1,
+            "description": "What to answer with: `markdown`, which it is when nothing is said, `html` without what isn’t content, `rawHtml` as the page has it, the `links` of the page, and a `screenshot` of all of it."
+          },
+          "onlyMainContent": {
+            "type": "boolean",
+            "description": "Whether `markdown` and `html` leave out what is around the content, such as menus and footers. It is `true` when nothing is said."
+          },
+          "waitFor": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "description": "What has to be in the page before it is read, as a selector of Playwright: `.price`, or `text=In stock`."
+          },
+          "timeout": {
+            "type": "integer",
+            "minimum": 1000,
+            "maximum": 50000,
+            "description": "How long it may take, in milliseconds. It is 30000 when nothing is said, and 50000 at most."
+          }
+        },
+        "required": ["url"],
+        "description": "Which page to read, and what to answer with.",
+        "examples": [
+          {
+            "url": "https://example.com/pricing",
+            "formats": ["markdown", "links"]
+          }
+        ]
+      },
+      "FileRefused": {
+        "type": "object",
+        "properties": {
+          "_tag": {
+            "type": "string",
+            "enum": ["FileRefused"]
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Where the file is, such as `/prices/shoes.csv`.",
+            "examples": ["/prices/shoes.csv"]
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "is_folder",
+              "not_in_folder",
+              "bad_path",
+              "too_large",
+              "no_room",
+              "read_only",
+              "not_allowed",
+              "no_table",
+              "column_twice",
+              "busy"
+            ],
+            "title": "FileRefusedReason",
+            "description": "`is_folder`: there is a folder at this path. `not_in_folder`: a part of the path is a file. `bad_path`: no file can have this path. `too_large`: a file has 1 GB at most, and one that is written in one request 25 MB. A table has 10 MB at most, unless rows are only added. `no_room`: the session has 5 GB of files. `read_only`: what pages downloaded can’t be changed. `not_allowed`: this key may not use the files of the workspace, which are in `/workspace`. `no_table`: the name of a table ends with `.csv` or `.tsv`, and it is in UTF-8. `column_twice`: two columns of the table have the same name. `busy`: others keep changing the file. Nothing was written, so try again.",
+            "examples": ["is_folder"]
+          },
+          "message": {
+            "type": "string",
+            "description": "What is wrong, for a person to read.",
+            "examples": ["/prices is a folder, and not a file."]
+          }
+        },
+        "required": ["_tag", "path", "reason", "message"],
+        "description": "This can’t be done with the file. `reason` says why."
+      },
+      "ChangedRows": {
+        "type": "object",
+        "properties": {
+          "added": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "How many rows are new."
+          },
+          "updated": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "How many rows were there and are different now."
+          }
+        },
+        "required": ["added", "updated"],
+        "description": "What came of a change to a table.",
+        "examples": [
+          {
+            "added": 2,
+            "updated": 0
+          }
+        ]
+      },
+      "UpsertedRows": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Where the CSV or TSV file is, such as `/workspace/prices.csv`.",
+            "examples": ["/workspace/prices.csv"]
+          },
+          "key": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "description": "The columns by which a row is known. Every row needs a value for each of them."
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "maxItems": 10000,
+            "description": "The rows, each with its values by the names of their columns: a text, a number, a yes or no, or null for nothing. Up to 10,000 at once."
+          }
+        },
+        "required": ["path", "key", "rows"],
+        "description": "What a table is to have in it.",
+        "examples": [
+          {
+            "path": "/workspace/prices.csv",
+            "key": ["shop"],
+            "rows": [
+              {
+                "shop": "Clogs & Co",
+                "price": 12
+              }
+            ]
+          }
+        ]
+      },
+      "NewRows": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Where the CSV or TSV file is, such as `/workspace/prices.csv`.",
+            "examples": ["/workspace/prices.csv"]
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "maxItems": 10000,
+            "description": "The rows, each with its values by the names of their columns: a text, a number, a yes or no, or null for nothing. Up to 10,000 at once."
+          }
+        },
+        "required": ["path", "rows"],
+        "description": "What to add to a table.",
+        "examples": [
+          {
+            "path": "/workspace/prices.csv",
+            "rows": [
+              {
+                "shop": "Clogs & Co",
+                "price": 15
+              },
+              {
+                "shop": "Boot Hill",
+                "price": 20
+              }
+            ]
+          }
+        ]
+      },
+      "FileNotFound": {
+        "type": "object",
+        "properties": {
+          "_tag": {
+            "type": "string",
+            "enum": ["FileNotFound"]
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Where the file is, such as `/prices/shoes.csv`.",
+            "examples": ["/prices/shoes.csv"]
+          },
+          "message": {
+            "type": "string",
+            "description": "What is wrong, for a person to read.",
+            "examples": ["There is no /prices/shoes.csv."]
+          }
+        },
+        "required": ["_tag", "path", "message"],
+        "description": "There is no such file in this session."
+      },
+      "FoundRows": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "description": "The rows in the order of the file, each with its values by the names of their columns. All are texts, as they are in the file."
+          },
+          "more": {
+            "type": "boolean",
+            "description": "Whether the table has more rows like these."
+          }
+        },
+        "required": ["rows", "more"],
+        "description": "Rows of a table.",
+        "examples": [
+          {
+            "rows": [
+              {
+                "shop": "Clogs & Co",
+                "price": "12"
+              }
+            ],
+            "more": false
+          }
+        ]
+      },
+      "AskedRows": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Where the CSV or TSV file is, such as `/workspace/prices.csv`.",
+            "examples": ["/workspace/prices.csv"]
+          },
+          "where": {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "description": "Only rows that have all of these values, by the names of their columns."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000,
+            "description": "How many rows to answer with at most. 10,000 by default, which is the most."
+          }
+        },
+        "required": ["path"],
+        "description": "Which rows of a table to answer with.",
+        "examples": [
+          {
+            "path": "/workspace/prices.csv",
+            "where": {
+              "price": 12
+            },
+            "limit": 100
+          }
+        ]
+      },
+      "Upload": {
+        "type": "object",
+        "properties": {
+          "partSize": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "How many bytes of the file to put at each address. The last one gets the rest."
+          },
+          "urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "One address for each part, in order. They work for an hour.",
+            "x-forge-sensitive": true
+          }
+        },
+        "required": ["partSize", "urls"],
+        "description": "Where to put a file, in parts.",
+        "examples": [
+          {
+            "partSize": 100000000,
+            "urls": ["https://api.bromate.co/files/…/1", "https://api.bromate.co/files/…/2"]
+          }
+        ]
+      },
+      "NewUpload": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Where the file is, such as `/prices/shoes.csv`.",
+            "examples": ["/prices/shoes.csv"]
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "How many bytes the file has, up to 1 GB."
+          }
+        },
+        "required": ["path", "size"],
+        "description": "Which file is to come.",
+        "examples": [
+          {
+            "path": "/film.mp4",
+            "size": 148000000
+          }
+        ]
+      },
+      "SessionFile": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Where it is, such as `/prices/shoes.csv`."
+          },
+          "size": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "How many bytes it has."
+          },
+          "changedAt": {
+            "type": "string",
+            "description": "When it was last written.",
+            "format": "date-time"
+          }
+        },
+        "required": ["path", "size", "changedAt"],
+        "description": "A file of a session.",
+        "examples": [
+          {
+            "path": "/prices/shoes.csv",
+            "size": 2381,
+            "changedAt": "2026-12-01T10:04:00.000Z"
+          }
+        ]
+      },
+      "DownloadNotFound": {
+        "type": "object",
+        "properties": {
+          "_tag": {
+            "type": "string",
+            "enum": ["DownloadNotFound"]
+          },
+          "id": {
+            "type": "string",
+            "description": "The download’s id.",
+            "examples": ["4d9b1f67-8e2c-4a35-b7d0-62f3a1c8e954"]
+          },
+          "message": {
+            "type": "string",
+            "description": "What is wrong, for a person to read.",
+            "examples": ["There is no such download in this session, or it isn’t over yet."]
+          }
+        },
+        "required": ["_tag", "id", "message"],
+        "description": "There is no such download in this session, or it isn’t over yet."
+      },
+      "Download": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The download’s id. Chrome calls it the guid, in its events about the download."
+          },
+          "filename": {
+            "type": "string",
+            "description": "What the site calls the file."
+          },
+          "size": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How many bytes it has. `null` without a file."
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where to get the file, without a key, for an hour. Get the download again for a new one. `null` without a file, and 30 days after it was downloaded.",
+            "x-forge-sensitive": true
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why there is no file, for a person to read. `null` when there is one."
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "When it was downloaded.",
+            "format": "date-time"
+          }
+        },
+        "required": ["id", "filename", "size", "url", "problem", "createdAt"],
+        "description": "A file that a page of a session downloaded.",
+        "examples": [
+          {
+            "id": "4d9b1f67-8e2c-4a35-b7d0-62f3a1c8e954",
+            "filename": "invoice.pdf",
+            "size": 48213,
+            "url": "https://api.bromate.co/files/…",
+            "problem": null,
+            "createdAt": "2026-12-01T10:04:00.000Z"
+          }
+        ]
+      },
+      "HandoffNotFound": {
+        "type": "object",
+        "properties": {
+          "_tag": {
+            "type": "string",
+            "enum": ["HandoffNotFound"]
+          },
+          "id": {
+            "type": "string",
+            "description": "The handoff’s id.",
+            "examples": ["7e2f4b8a-3c6d-4e19-a5b0-1d8c9f6e3a27"]
+          },
+          "message": {
+            "type": "string",
+            "description": "What is wrong, for a person to read.",
+            "examples": ["Nothing was asked with this id in this session."]
+          }
+        },
+        "required": ["_tag", "id", "message"],
+        "description": "Nothing was asked with this id in this session."
+      },
+      "Handoff": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The handoff’s id.",
+            "examples": ["7e2f4b8a-3c6d-4e19-a5b0-1d8c9f6e3a27"]
+          },
+          "status": {
+            "type": "string",
+            "enum": ["waiting", "done", "declined", "expired"],
+            "title": "HandoffStatus",
+            "description": "`waiting` until someone says that it is `done`, or `declined`. `expired` when nobody did within ten minutes, or the program disconnected."
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the person said about it."
+          }
+        },
+        "required": ["id", "status", "reason"],
+        "description": "Something a program needs a person for, in the page it is in.",
+        "examples": [
+          {
+            "id": "7e2f4b8a-3c6d-4e19-a5b0-1d8c9f6e3a27",
+            "status": "waiting",
+            "reason": null
+          }
+        ]
+      },
+      "NoPage": {
+        "type": "object",
+        "properties": {
+          "_tag": {
+            "type": "string",
+            "enum": ["NoPage"]
+          },
+          "id": {
+            "type": "string",
+            "description": "The session’s id.",
+            "examples": ["c1d9e6f4-0a7b-4b52-8f3d-9e5a2c7b1f08"]
+          },
+          "message": {
+            "type": "string",
+            "description": "What is wrong, for a person to read.",
+            "examples": ["A person helps in a page. Connect to the session and open one first."]
+          }
+        },
+        "required": ["_tag", "id", "message"],
+        "description": "No program is connected to the session, or it has no page open."
+      },
+      "NewHandoff": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "description": "What is to be done, for the person who reads it, such as “Sign in to your bank”. It has up to 1,000 characters."
+          }
+        },
+        "required": ["message"],
+        "description": "What a person is asked to do.",
+        "examples": [
+          {
+            "message": "Sign in to the shop"
+          }
+        ]
+      },
+      "Session": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The session’s id.",
+            "examples": ["c1d9e6f4-0a7b-4b52-8f3d-9e5a2c7b1f08"]
+          },
+          "browserId": {
+            "type": "string",
+            "description": "The browser it is in."
+          },
+          "title": {
+            "type": "string",
+            "description": "What it is for, which the members of the workspace see."
+          },
+          "connected": {
+            "type": "boolean",
+            "description": "Whether a program is connected to it now."
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "When it was started.",
+            "format": "date-time"
+          },
+          "cdpUrl": {
+            "type": "string",
+            "description": "What to connect to with `connectOverCDP()` of Playwright, or `connect()` of Puppeteer. Whoever has it can use the browser until the session is over, so keep it to yourself.",
+            "x-forge-sensitive": true
+          },
+          "viewerUrl": {
+            "type": "string",
+            "description": "The page where members of the workspace watch the session, and take over."
+          }
+        },
+        "required": ["id", "browserId", "title", "connected", "createdAt", "cdpUrl", "viewerUrl"],
+        "description": "A program’s time in a browser, with the tabs it opened. It is over when it is ended, and ten minutes after the program disconnected or an agent’s last script in it.",
+        "examples": [
+          {
+            "id": "c1d9e6f4-0a7b-4b52-8f3d-9e5a2c7b1f08",
+            "browserId": "0b7a3c1e-52d4-4f0a-9c3e-6d1f8e2b7a90",
+            "title": "Checking prices",
+            "connected": false,
+            "createdAt": "2026-12-01T10:00:00.000Z",
+            "cdpUrl": "wss://api.bromate.co/v1/sessions/c1d9e6f4-0a7b-4b52-8f3d-9e5a2c7b1f08/cdp?token=…",
+            "viewerUrl": "https://bromate.co/browsers/0b7a3c1e-52d4-4f0a-9c3e-6d1f8e2b7a90/threads/c1d9e6f4-0a7b-4b52-8f3d-9e5a2c7b1f08?workspace=Zk3vQ8sT1mWc5yHn7RbE2xJd4LpGa9Uf"
+          }
+        ]
+      },
+      "NewSession": {
+        "type": "object",
+        "properties": {
+          "browserId": {
+            "type": "string",
+            "description": "The browser to work in."
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "What it is for, in up to 100 characters. The members of the workspace see it."
+          }
+        },
+        "required": ["browserId"],
+        "description": "Which browser to work in, and what for.",
+        "examples": [
+          {
+            "browserId": "0b7a3c1e-52d4-4f0a-9c3e-6d1f8e2b7a90",
+            "title": "Checking prices"
+          }
+        ]
+      },
+      "Browser": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The browser’s id.",
+            "examples": ["0b7a3c1e-52d4-4f0a-9c3e-6d1f8e2b7a90"]
+          },
+          "ownerId": {
+            "type": "string",
+            "description": "The member whose browser it is."
+          },
+          "name": {
+            "type": "string",
+            "description": "What its owner calls it, such as “Work laptop”."
+          },
+          "shared": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["view", "control"],
+                "title": "BrowserShared"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the other members of the workspace may do with it. `null` keeps it to its owner."
+          },
+          "online": {
+            "type": "boolean",
+            "description": "Whether it is connected to Bromate now."
+          },
+          "private": {
+            "type": "boolean",
+            "description": "Whether it is private: only devices that were let in at the browser see it and work in it. Its owner switches that in the extension."
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "When it was connected to Bromate first.",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "When something about it changed last, such as its name or whether it is online.",
+            "format": "date-time"
+          },
+          "access": {
+            "type": "string",
+            "enum": ["view", "control", "manage"],
+            "title": "BrowserAccess",
+            "description": "What you may do with it: `view` is to look, `control` to work in it too, and `manage` to rename, share and remove it as well."
+          }
+        },
+        "required": [
+          "id",
+          "ownerId",
+          "name",
+          "shared",
+          "online",
+          "private",
+          "createdAt",
+          "updatedAt",
+          "access"
+        ],
+        "description": "A browser that is connected to Bromate.",
+        "examples": [
+          {
+            "id": "0b7a3c1e-52d4-4f0a-9c3e-6d1f8e2b7a90",
+            "ownerId": "Zk3vQ8sT1mWc5yHn7RbE2xJd4LpGa9Uf",
+            "name": "Work laptop",
+            "shared": "control",
+            "online": true,
+            "private": false,
+            "createdAt": "2026-12-01T09:30:00.000Z",
+            "updatedAt": "2026-12-01T09:30:00.000Z",
+            "access": "control"
+          }
+        ]
+      },
+      "BrowserUpdate": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "What to call it, in up to 100 characters."
+          },
+          "shared": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["view", "control"],
+                "title": "BrowserShared"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What the other members of the workspace may do with it. `null` keeps it to its owner."
+          }
+        },
+        "description": "What to change about a browser.",
+        "examples": [
+          {
+            "name": "Office laptop",
+            "shared": "view"
+          }
+        ]
+      }
+    },
+    "securitySchemes": {
+      "key": {
+        "description": "A key from “Who has access” in Bromate. It says which workspace, which browsers, and what may be done there.",
+        "type": "http",
+        "scheme": "Bearer"
+      }
+    }
+  },
+  "security": [],
+  "tags": [
+    {
+      "name": "browsers",
+      "description": "The browsers of the people in your workspace, with their logins."
+    },
+    {
+      "name": "sessions",
+      "description": "A session is a program’s time in a browser. What it does there goes over `cdpUrl`."
+    },
+    {
+      "name": "sessions.handoffs",
+      "description": "What a program needs a person for: a login, a captcha, a decision."
+    },
+    {
+      "name": "sessions.downloads",
+      "description": "The files a program gets from pages: an invoice, an export, a picture."
+    },
+    {
+      "name": "sessions.files",
+      "description": "The files that an agent’s scripts work on in the session. A program puts some there before, and gets what came of it after."
+    },
+    {
+      "name": "sessions.tables",
+      "description": "The rows of CSV and TSV files, among the files of the session or in `/workspace`. The first row of a file has the names of its columns."
+    },
+    {
+      "name": "scrape",
+      "description": "A page as Markdown, HTML, links or a picture, in one request."
+    },
+    {
+      "name": "sites",
+      "description": "Functions that are built in for the sites you are signed in to, such as `gmail.list`."
+    }
+  ],
+  "servers": [
+    {
+      "url": "https://api.bromate.co"
+    }
+  ]
+}

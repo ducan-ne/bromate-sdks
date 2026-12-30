@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <PackageId>Bromate</PackageId>
+    <Authors>Bromate</Authors>
+    <Version>0.1.0</Version>
+    <Description>Work in the browsers of the people in your Bromate workspace, from your own programs</Description>
+    <PackageTags>agents;automation;browser;cdp;playwright</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://bromate.co/docs/dotnet</PackageProjectUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <RepositoryUrl>https://github.com/ducan-ne/bromate-sdks</RepositoryUrl>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="../../README.md" Pack="true" PackagePath="/" />
+    <InternalsVisibleTo Include="Bromate.Tests" />
+  </ItemGroup>
+</Project>
