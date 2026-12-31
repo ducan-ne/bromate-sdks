@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 
 namespace Bromate;
 
-/// <summary>What <see cref="Site.Access"/> can be. A value this version doesn't know yet is kept as it is.</summary>
+/// <summary>What <see cref="SiteDescription.Access"/> can be. A value this version doesn't know yet is kept as it is.</summary>
 /// <param name="Value">What the API calls it.</param>
 [JsonConverter(typeof(ApiValueConverter<SiteAccess>))]
 public readonly record struct SiteAccess(string Value) : IApiValue<SiteAccess>

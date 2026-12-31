@@ -35,6 +35,8 @@ import type {
   SessionFile,
   Site,
   SiteAnswer,
+  SiteDescriptionData,
+  SiteFunction,
   Upload,
   UpsertedRows,
 } from './types.ts'
@@ -941,6 +943,22 @@ export class Sites extends SiteFunctions {
   }
 
   /**
+   * Get a site.
+   *
+   * A site with its functions: what each does, and the JSON Schemas of what it takes and of what it
+   * answers with.
+   *
+   * @param site What the site is called here.
+   * @throws {SiteFunctionNotFoundError} There is no such site, or it has no such function. `message` has
+   * the names there are.
+   */
+  async get(site: string, options?: RequestOptions): Promise<SiteDescription> {
+    return new SiteDescription(
+      await this.#client.request<SiteDescriptionData>('GET', pathOf`/v1/sites/${site}`, options),
+    )
+  }
+
+  /**
    * Call a function of a site.
    *
    * Does one thing on a site as the person who uses the browser, with their login there, and answers with
@@ -964,6 +982,8 @@ export class Sites extends SiteFunctions {
    * @throws {NotSignedInError} Nobody is signed in to the site in this browser.
    * @throws {CallStoppedError} A person stopped it or works there now, it took too long, or the browser
    * went away. Nothing was sent or changed.
+   * @throws {AlreadyCalledError} A call with the same `callKey` was made before, and did what it was to
+   * do. Nothing was done this time.
    * @throws {MaybeSentError} It isn’t known whether the site did it. Don’t send this again before you
    * looked, or it may be done twice.
    * @throws {NeedsConfirmationError} It would send something, and this key has to ask a person first.
@@ -985,5 +1005,29 @@ export class Sites extends SiteFunctions {
    */
   with(options: SiteOptions): SiteFunctions {
     return new SiteFunctions(this.#client, options)
+  }
+}
+
+/** A site with its functions. */
+export class SiteDescription implements SiteDescriptionData {
+  /** What the site is called here. */
+  readonly name: string
+  /** What people call it. */
+  readonly title: string
+  /**
+   * What this key may do there. Each allows what comes before it as well: `none`, `read`, `change` what
+   * only the user sees, `ask` to send something to others once a person said yes, and `send`.
+   */
+  readonly access: 'none' | 'read' | 'change' | 'ask' | 'send'
+  /** What is true of all of its functions, such as how things are called there. */
+  readonly about: string
+  /** Its functions. */
+  readonly functions: ReadonlyArray<SiteFunction>
+  constructor(data: SiteDescriptionData) {
+    this.name = data.name
+    this.title = data.title
+    this.access = data.access
+    this.about = data.about
+    this.functions = data.functions
   }
 }

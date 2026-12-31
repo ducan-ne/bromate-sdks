@@ -6,11 +6,11 @@ use jiff::Timestamp;
 use reqwest::Method;
 use serde::de::IgnoredAny;
 
-use super::data::{BrowserData, DownloadData, HandoffData, SessionData};
+use super::data::{BrowserData, DownloadData, HandoffData, SessionData, SiteDescriptionData};
 use super::types::{
     AskedRows, BrowserAccess, BrowserShared, BrowserUpdate, ChangedRows, FoundRows, HandoffStatus,
     NewHandoff, NewRows, NewScrape, NewSession, NewSiteCall, NewUpload, ScrapedPage, SessionFile,
-    Site, SiteAnswer, Upload, UpsertedRows,
+    Site, SiteAccess, SiteAnswer, SiteFunction, Upload, UpsertedRows,
 };
 use crate::client::{Client, POLL_EVERY, path_of, query_of, unless_over};
 use crate::{Error, FileContent, Page, Result};
@@ -1072,6 +1072,21 @@ impl<'a> Sites<'a> {
         self.client.request(Method::GET, "/v1/sites").await
     }
 
+    /// Get a site.
+    ///
+    /// A site with its functions: what each does, and the JSON Schemas of what it takes and of
+    /// what it answers with.
+    ///
+    /// # Errors
+    ///
+    /// - [`SiteFunctionNotFound`](crate::ApiError::SiteFunctionNotFound): There is no such site,
+    ///   or it has no such function. `message` has the names there are.
+    pub async fn get(self, site: &str) -> Result<SiteDescription> {
+        let path = path_of("/v1/sites/{}", &[site])?;
+        let data: SiteDescriptionData = self.client.request(Method::GET, &path).await?;
+        Ok(SiteDescription::new(data))
+    }
+
     /// Call a function of a site.
     ///
     /// Does one thing on a site as the person who uses the browser, with their login there, and
@@ -1104,6 +1119,8 @@ impl<'a> Sites<'a> {
     ///   browser.
     /// - [`CallStopped`](crate::ApiError::CallStopped): A person stopped it or works there now, it
     ///   took too long, or the browser went away. Nothing was sent or changed.
+    /// - [`AlreadyCalled`](crate::ApiError::AlreadyCalled): A call with the same `call_key` was
+    ///   made before, and did what it was to do. Nothing was done this time.
     /// - [`MaybeSent`](crate::ApiError::MaybeSent): It isn’t known whether the site did it. Don’t
     ///   send this again before you looked, or it may be done twice.
     /// - [`NeedsConfirmation`](crate::ApiError::NeedsConfirmation): It would send something, and
@@ -1123,5 +1140,48 @@ impl<'a> Sites<'a> {
         self.client
             .request_patiently(Method::POST, &path, &new_site_call)
             .await
+    }
+}
+
+/// A site with its functions.
+#[non_exhaustive]
+#[derive(Clone)]
+pub struct SiteDescription {
+    /// What the site is called here.
+    pub name: String,
+    /// What people call it.
+    pub title: String,
+    /// What this key may do there. Each allows what comes before it as well: `None`, `Read`,
+    /// `Change` what only the user sees, `Ask` to send something to others once a person said yes,
+    /// and `Send`.
+    pub access: SiteAccess,
+    /// What is true of all of its functions, such as how things are called there.
+    pub about: String,
+    /// Its functions.
+    pub functions: Vec<SiteFunction>,
+}
+
+impl SiteDescription {
+    fn new(data: SiteDescriptionData) -> Self {
+        Self {
+            name: data.name,
+            title: data.title,
+            access: data.access,
+            about: data.about,
+            functions: data.functions,
+        }
+    }
+}
+
+impl fmt::Debug for SiteDescription {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("SiteDescription")
+            .field("name", &self.name)
+            .field("title", &self.title)
+            .field("access", &self.access)
+            .field("about", &self.about)
+            .field("functions", &self.functions)
+            .finish_non_exhaustive()
     }
 }

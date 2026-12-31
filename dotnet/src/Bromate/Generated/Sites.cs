@@ -23,6 +23,23 @@ public sealed class Sites
         return new(answer.Data);
     }
 
+    /// <summary>Get a site.</summary>
+    /// <remarks>
+    /// A site with its functions: what each does, and the JSON Schemas of what it takes and of what it answers
+    /// with.
+    /// </remarks>
+    /// <param name="site">What the site is called here.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <exception cref="SiteFunctionNotFoundException">
+    /// There is no such site, or it has no such function. <c>Message</c> has the names there are.
+    /// </exception>
+    public async Task<SiteDescription> GetAsync(string site, CancellationToken cancellationToken = default)
+    {
+        var request = new Request(HttpMethod.Get, $"/v1/sites/{site}");
+        var answer = await _connection.SendAsync(request, ApiJson.Default.SiteDescription, cancellationToken).ConfigureAwait(false);
+        return answer;
+    }
+
     /// <summary>Call a function of a site.</summary>
     /// <remarks>
     /// Does one thing on a site as the person who uses the browser, with their login there, and answers with what
@@ -54,6 +71,9 @@ public sealed class Sites
     /// <exception cref="CallStoppedException">
     /// A person stopped it or works there now, it took too long, or the browser went away. Nothing was sent or
     /// changed.
+    /// </exception>
+    /// <exception cref="AlreadyCalledException">
+    /// A call with the same <c>CallKey</c> was made before, and did what it was to do. Nothing was done this time.
     /// </exception>
     /// <exception cref="MaybeSentException">
     /// It isn’t known whether the site did it. Don’t send this again before you looked, or it may be done twice.

@@ -22,6 +22,7 @@ from .types import (
     SessionData,
     DownloadData,
     HandoffData,
+    SiteDescriptionData,
     ChangedRows,
     FoundRows,
     ScrapedPage,
@@ -1111,6 +1112,24 @@ class AsyncSites:
         data = await self._connection.request("GET", "/v1/sites", timeout=timeout)
         return Page([Site(each) for each in data["data"]])
 
+    async def get(self, site: str, /, *, timeout: float | None = None) -> AsyncSiteDescription:
+        """Get a site.
+
+        A site with its functions: what each does, and the JSON Schemas of what it takes and of
+        what it answers with.
+
+        Args:
+            site: What the site is called here.
+            timeout: How many seconds Bromate may take to answer, instead of what the client
+                has.
+
+        Raises:
+            SiteFunctionNotFoundError: There is no such site, or it has no such function.
+                `message` has the names there are.
+        """
+        data = await self._connection.request("GET", path_of("/v1/sites/{}", site), timeout=timeout)
+        return AsyncSiteDescription(data)
+
     async def call(
         self,
         site: str,
@@ -1121,6 +1140,7 @@ class AsyncSites:
         browser_id: str | Omit = omit,
         session_id: str | Omit = omit,
         confirmed: bool | Omit = omit,
+        call_key: str | Omit = omit,
         timeout: float | None = None,
     ) -> SiteAnswer:
         """Call a function of a site.
@@ -1141,6 +1161,12 @@ class AsyncSites:
                 after the last one.
             confirmed: Whether a person said yes to this call. It takes that to send something
                 with a key that has to ask first.
+            call_key: A text of your own for this one call, such as a UUID, so that you can
+                make it again when no answer came. For a day, a function that changes or sends
+                something does so once for each key: while the first call goes on, the second
+                waits for its answer, and after that it is refused with `AlreadyCalled`. After
+                an error that says that nothing was done, the same key can be used again. What
+                only reads takes no notice of it.
             timeout: How many seconds Bromate may take to answer, instead of what the client
                 has.
 
@@ -1162,6 +1188,8 @@ class AsyncSites:
             NotSignedInError: Nobody is signed in to the site in this browser.
             CallStoppedError: A person stopped it or works there now, it took too long, or the
                 browser went away. Nothing was sent or changed.
+            AlreadyCalledError: A call with the same `call_key` was made before, and did what
+                it was to do. Nothing was done this time.
             MaybeSentError: It isn’t known whether the site did it. Don’t send this again
                 before you looked, or it may be done twice.
             NeedsConfirmationError: It would send something, and this key has to ask a person
@@ -1178,9 +1206,14 @@ class AsyncSites:
                     "browserId": browser_id,
                     "sessionId": session_id,
                     "confirmed": confirmed,
+                    "callKey": call_key,
                 }
             ),
             takes_minutes=True,
             timeout=timeout,
         )
         return SiteAnswer(data)
+
+
+class AsyncSiteDescription(SiteDescriptionData):
+    """A site with its functions."""

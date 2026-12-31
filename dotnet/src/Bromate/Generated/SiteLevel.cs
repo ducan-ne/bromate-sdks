@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 
 namespace Bromate;
 
-/// <summary>What <see cref="SiteNotAllowedException.Needs"/> can be. A value this version doesn't know yet is kept as it is.</summary>
+/// <summary>What <see cref="SiteFunction.Level"/> can be. A value this version doesn't know yet is kept as it is.</summary>
 /// <param name="Value">What the API calls it.</param>
 [JsonConverter(typeof(ApiValueConverter<SiteLevel>))]
 public readonly record struct SiteLevel(string Value) : IApiValue<SiteLevel>

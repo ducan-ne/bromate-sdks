@@ -33,7 +33,7 @@ export interface Facebook {
   /** Who asked the user to be friends, and waits for an answer. `sent`: whom the user asked instead. */
   friendRequests(options?: Paging & { sent?: boolean }): Promise<Friends>
   /**
-   * Sends: posts on the user's timeline, or in a `group`. Only sends when others get to see it, so not with the audience `me`. Without an
+   * Sends: posts on the user's timeline, or in a `group`, there also `as` a page of theirs, by its `id` in `profiles()`. Only sends when others get to see it, so not with the audience `me`. Without an
    * `audience` it is the one that Facebook's own composer has for the user. One of these can go with it: `photos`, paths of files in the
    * session, 15 MB each at most. `video`, the path of one of any size. `link`, an address that is shown below the text: with that of a post, it
    * shares the post.
@@ -43,18 +43,19 @@ export interface Facebook {
     options?: {
       audience?: Audience
       group?: string
+      as?: string
       photos?: string[]
       video?: string
       link?: string
     },
   ): Promise<Posted>
-  /** Sends: gives a post of the user another text. Only sends when others can see the post. */
-  edit(post: string, text: string): Promise<void>
+  /** Sends: gives a post of the user another text. Only sends when others can see the post. `as`: the page that posted it in a group. */
+  edit(post: string, text: string, options?: { as?: string }): Promise<void>
   /**
    * Sends: moves a post of the user to the trash, where Facebook keeps it for 30 days. Only sends when others can see the post. `forGood`: deletes it
-   * from there as well. What is in a group is gone for good at once, also a post of someone else in one that the user manages.
+   * from there as well. `as`: the page that posted it in a group. What is in a group is gone for good at once, also a post of someone else in one that the user manages.
    */
-  delete(post: string, options?: { forGood?: boolean }): Promise<void>
+  delete(post: string, options?: { forGood?: boolean; as?: string }): Promise<void>
   /** Sends: comments on a post. `replyTo`: the `id` of the comment that it answers. `photo`: the path of a file in the session. */
   comment(post: string, text: string, options?: { replyTo?: string; photo?: string }): Promise<PostedComment>
   /** Sends: deletes a comment of the user for good. By its `id`. */
@@ -157,9 +158,9 @@ export interface Comment {
   date: string | null
   /** The address of a picture that is in it. */
   picture: string | null
-  reactions: number
+  reactions: number | null
   /** How many answers there are to it. */
-  answers: number
+  answers: number | null
 }
 
 export interface Comments {
@@ -209,8 +210,12 @@ export interface Friends {
 
 export interface Posted {
   id: string
-  /** Null: Facebook posts it later, once its photos are ready or an admin of the group agreed. */
+  /** Null: Facebook posts it later, once its photos are ready. */
   url: string | null
+  /**
+   * It waits until a manager of the group lets it in. `myGroupPosts()` says how that goes. Null: Facebook doesn't say it yet.
+   */
+  waiting: boolean | null
 }
 
 export interface PostedComment {
@@ -369,7 +374,7 @@ export interface Collections {
  */
 export interface FacebookGroups {
   /** One group: what it is about, its rules, what it asks who wants to join, and what the user is in it. */
-  group(group: string): Promise<Group>
+  group(group: string, options?: ActingAs): Promise<Group>
   /** Who is in a group, the newest first. `name`: only those whose name has this in it. `managers`: only its admins and moderators. */
   groupMembers(group: string, options?: Paging & { name?: string; managers?: boolean }): Promise<GroupMembers>
   /** The posts in a group that have something to do with these words. */
@@ -380,16 +385,16 @@ export interface FacebookGroups {
    */
   joinGroup(
     group: string,
-    options?: { answers?: (string | string[])[]; agree?: boolean },
+    options?: ActingAs & { answers?: (string | string[])[]; agree?: boolean },
   ): Promise<'member' | 'asked'>
   /** Sends: leaves a group, or takes back that the user asked to join it. Who left a private group has to ask again. */
-  leaveGroup(group: string): Promise<void>
+  leaveGroup(group: string, options?: ActingAs): Promise<void>
   /** Changes: what in a group the user gets notifications of. */
   setGroupNotifications(group: string, about: GroupNotifications): Promise<void>
   /** What the user posted in a group: what is `posted`, what is `waiting` for its managers, and what they `declined` or `removed`. */
   myGroupPosts(
     group: string,
-    options?: Paging & { state?: 'posted' | 'waiting' | 'declined' | 'removed' },
+    options?: Paging & ActingAs & { state?: 'posted' | 'waiting' | 'declined' | 'removed' },
   ): Promise<Posts>
   /** For managers: the groups that the user manages. */
   managedGroups(options?: Paging): Promise<{ groups: Who[]; next: string | null }>
@@ -414,6 +419,11 @@ export interface FacebookGroups {
   allowComments(post: string, options?: { allowed?: boolean }): Promise<void>
 }
 
+export interface ActingAs {
+  /** The `id` of a page of the user, which `profiles()` has: it is done as this page, and says what is so for it. The user, unless given. */
+  as?: string
+}
+
 export type GroupNotifications = 'all' | 'highlights' | 'friends' | 'off'
 
 export interface Group extends Who {
@@ -430,6 +440,11 @@ export interface Group extends Who {
   rules: { title: string; text: string }[]
   /** What the user is in it. */
   user: 'member' | 'asked' | 'none'
+  /**
+   * Facebook lets the user post in it. In some public groups also when they are no member. It doesn't say whether a post would wait for the
+   * managers: `post()` does, once it is there. Null: it doesn't say.
+   */
+  mayPost: boolean | null
   /** The user manages it. */
   manager: boolean
   notifications: GroupNotifications | null

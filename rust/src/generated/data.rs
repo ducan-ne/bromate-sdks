@@ -5,7 +5,7 @@
 use jiff::Timestamp;
 use serde::Deserialize;
 
-use super::types::{BrowserAccess, BrowserShared, HandoffStatus};
+use super::types::{BrowserAccess, BrowserShared, HandoffStatus, SiteAccess, SiteFunction};
 
 #[derive(Deserialize)]
 pub(super) struct BrowserData {
@@ -54,4 +54,13 @@ pub(super) struct HandoffData {
     pub(super) id: String,
     pub(super) status: HandoffStatus,
     pub(super) reason: Option<String>,
+}
+
+#[derive(Deserialize)]
+pub(super) struct SiteDescriptionData {
+    pub(super) name: String,
+    pub(super) title: String,
+    pub(super) access: SiteAccess,
+    pub(super) about: String,
+    pub(super) functions: Vec<SiteFunction>,
 }

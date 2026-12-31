@@ -2,6 +2,7 @@
 
 import { ApiError } from '../errors.ts'
 import type {
+  AlreadyCalled,
   BrowserIsPrivate,
   BrowserNeeded,
   BrowserNotFound,
@@ -28,6 +29,15 @@ import type {
   Unauthorized,
   WrongArguments,
 } from './types.ts'
+
+/**
+ * A call with the same `callKey` was made before, and did what it was to do. Nothing was done this
+ * time.
+ */
+export class AlreadyCalledError extends ApiError {
+  override readonly name = 'AlreadyCalledError'
+  declare readonly body: AlreadyCalled
+}
 
 /** The browser is private, so only devices that were let in at the browser can work in it. */
 export class BrowserIsPrivateError extends ApiError {
@@ -190,6 +200,7 @@ export class WrongArgumentsError extends ApiError {
 
 /** By what an answer says it is. */
 export const errorClasses: Readonly<Record<string, typeof ApiError>> = {
+  AlreadyCalled: AlreadyCalledError,
   BrowserIsPrivate: BrowserIsPrivateError,
   BrowserNeeded: BrowserNeededError,
   BrowserNotFound: BrowserNotFoundError,

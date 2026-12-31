@@ -782,6 +782,23 @@ func (s *Sites) List(ctx context.Context) (*Page[Site], error) {
 	return page, nil
 }
 
+// Get gets a site.
+//
+// A site with its functions: what each does, and the JSON Schemas of what it takes and of what it
+// answers with.
+//
+// Its errors, besides those of every request:
+//   - [SiteFunctionNotFoundError]: There is no such site, or it has no such function. Message has
+//     the names there are.
+func (s *Sites) Get(ctx context.Context, site string) (*SiteDescription, error) {
+	answer := new(SiteDescription)
+	err := s.connection.send(ctx, request{method: "GET", path: "/v1/sites/{}", ids: []string{site}}, answer)
+	if err != nil {
+		return nil, err
+	}
+	return answer, nil
+}
+
 // Call calls a function of a site.
 //
 // Does one thing on a site as the person who uses the browser, with their login there, and answers
@@ -805,6 +822,8 @@ func (s *Sites) List(ctx context.Context) (*Page[Site], error) {
 //   - [NotSignedInError]: Nobody is signed in to the site in this browser.
 //   - [CallStoppedError]: A person stopped it or works there now, it took too long, or the browser
 //     went away. Nothing was sent or changed.
+//   - [AlreadyCalledError]: A call with the same CallKey was made before, and did what it was to
+//     do. Nothing was done this time.
 //   - [MaybeSentError]: It isn’t known whether the site did it. Don’t send this again before you
 //     looked, or it may be done twice.
 //   - [NeedsConfirmationError]: It would send something, and this key has to ask a person first.
@@ -818,4 +837,19 @@ func (s *Sites) Call(ctx context.Context, site, name string, body NewSiteCall) (
 		return nil, err
 	}
 	return answer, nil
+}
+
+// SiteDescription is a site with its functions.
+type SiteDescription struct {
+	// What the site is called here.
+	Name string `json:"name"`
+	// What people call it.
+	Title string `json:"title"`
+	// What this key may do there. Each allows what comes before it as well: "none", "read", "change"
+	// what only the user sees, "ask" to send something to others once a person said yes, and "send".
+	Access SiteAccess `json:"access"`
+	// What is true of all of its functions, such as how things are called there.
+	About string `json:"about"`
+	// Its functions.
+	Functions []SiteFunction `json:"functions"`
 }

@@ -2,6 +2,7 @@
 
 from .._errors import ApiError
 from .types import (
+    AlreadyCalled,
     BrowserIsPrivate,
     BrowserNeeded,
     BrowserNotFound,
@@ -28,6 +29,14 @@ from .types import (
     Unauthorized,
     WrongArguments,
 )
+
+
+class AlreadyCalledError(ApiError):
+    """A call with the same `call_key` was made before, and did what it was to do. Nothing was
+    done this time.
+    """
+
+    body: AlreadyCalled
 
 
 class BrowserIsPrivateError(ApiError):
@@ -187,6 +196,7 @@ class WrongArgumentsError(ApiError):
 
 
 ERROR_CLASSES: dict[str, type[ApiError]] = {
+    "AlreadyCalled": AlreadyCalledError,
     "BrowserIsPrivate": BrowserIsPrivateError,
     "BrowserNeeded": BrowserNeededError,
     "BrowserNotFound": BrowserNotFoundError,

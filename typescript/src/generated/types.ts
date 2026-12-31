@@ -169,6 +169,14 @@ export interface NewSiteCall {
    * first.
    */
   readonly confirmed?: boolean | undefined
+  /**
+   * A text of your own for this one call, such as a UUID, so that you can make it again when no answer
+   * came. For a day, a function that changes or sends something does so once for each key: while the
+   * first call goes on, the second waits for its answer, and after that it is refused with
+   * `AlreadyCalled`. After an error that says that nothing was done, the same key can be used again. What
+   * only reads takes no notice of it.
+   */
+  readonly callKey?: string | undefined
 }
 
 /** Which file is to come. */
@@ -276,6 +284,50 @@ export interface SiteAnswer {
   readonly result: unknown
 }
 
+/** SiteDescription as the API sends it. */
+export interface SiteDescriptionData {
+  /** What the site is called here. */
+  readonly name: string
+  /** What people call it. */
+  readonly title: string
+  /**
+   * What this key may do there. Each allows what comes before it as well: `none`, `read`, `change` what
+   * only the user sees, `ask` to send something to others once a person said yes, and `send`.
+   */
+  readonly access: 'none' | 'read' | 'change' | 'ask' | 'send'
+  /** What is true of all of its functions, such as how things are called there. */
+  readonly about: string
+  /** Its functions. */
+  readonly functions: ReadonlyArray<SiteFunction>
+}
+
+/** A function of a site. */
+export interface SiteFunction {
+  /** What the function is called. */
+  readonly name: string
+  /** What it does at most: `read`, `change` what only the user sees, or `send` something to others. */
+  readonly level: 'read' | 'change' | 'send'
+  /** What it does. */
+  readonly about: string
+  /** What goes into `args`, in this order. */
+  readonly takes: ReadonlyArray<SiteParameter>
+  /**
+   * The JSON Schema of `result`. An answer may have more than it says, as functions learn to tell more.
+   * Null: the function answers with nothing.
+   */
+  readonly answers: Readonly<Record<string, unknown>> | null
+}
+
+/** What a function takes at one place of `args`. */
+export interface SiteParameter {
+  /** What it is called. */
+  readonly name: string
+  /** Whether it has to be given. */
+  readonly required: boolean
+  /** Its JSON Schema. */
+  readonly schema: Readonly<Record<string, unknown>>
+}
+
 /** Where to put a file, in parts. */
 export interface Upload {
   /** How many bytes of the file to put at each address. The last one gets the rest. */
@@ -295,6 +347,16 @@ export interface UpsertedRows {
    * for nothing. Up to 10,000 at once.
    */
   readonly rows: ReadonlyArray<Readonly<Record<string, string | number | boolean | null>>>
+}
+
+/**
+ * A call with the same `callKey` was made before, and did what it was to do. Nothing was done this
+ * time.
+ */
+export interface AlreadyCalled {
+  readonly _tag: 'AlreadyCalled'
+  /** What is wrong, for a person to read. */
+  readonly message: string
 }
 
 /** The browser is private, so only devices that were let in at the browser can work in it. */

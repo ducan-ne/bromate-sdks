@@ -1790,6 +1790,73 @@
         "summary": "List sites"
       }
     },
+    "/v1/sites/{site}": {
+      "get": {
+        "tags": ["sites"],
+        "operationId": "sites.get",
+        "parameters": [
+          {
+            "name": "site",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "What the site is called here.",
+              "examples": ["gmail"]
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "key": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A site with its functions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteDescription"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Something in the request is missing or wrong. `message` says what.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The key is missing or wrong, or it was removed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no such site, or it has no such function. `message` has the names there are.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteFunctionNotFound"
+                }
+              }
+            }
+          }
+        },
+        "description": "A site with its functions: what each does, and the JSON Schemas of what it takes and of what it answers with.",
+        "summary": "Get a site"
+      }
+    },
     "/v1/sites/{site}/{name}": {
       "post": {
         "tags": ["sites"],
@@ -1926,11 +1993,18 @@
             }
           },
           "422": {
-            "description": "It isn’t known whether the site did it. Don’t send this again before you looked, or it may be done twice.",
+            "description": "A call with the same `callKey` was made before, and did what it was to do. Nothing was done this time. | It isn’t known whether the site did it. Don’t send this again before you looked, or it may be done twice.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MaybeSent"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/AlreadyCalled"
+                    },
+                    {
+                      "$ref": "#/components/schemas/MaybeSent"
+                    }
+                  ]
                 }
               }
             }
@@ -2032,6 +2106,24 @@
         },
         "required": ["_tag", "message"],
         "description": "It isn’t known whether the site did it. Don’t send this again before you looked, or it may be done twice."
+      },
+      "AlreadyCalled": {
+        "type": "object",
+        "properties": {
+          "_tag": {
+            "type": "string",
+            "enum": ["AlreadyCalled"]
+          },
+          "message": {
+            "type": "string",
+            "description": "What is wrong, for a person to read.",
+            "examples": [
+              "gmail.send was already called with this `callKey`, and was done. Its answer isn’t kept: look on Gmail for what came of it."
+            ]
+          }
+        },
+        "required": ["_tag", "message"],
+        "description": "A call with the same `callKey` was made before, and did what it was to do. Nothing was done this time."
       },
       "TooManySessions": {
         "type": "object",
@@ -2401,6 +2493,13 @@
           "confirmed": {
             "type": "boolean",
             "description": "Whether a person said yes to this call. It takes that to send something with a key that has to ask first."
+          },
+          "callKey": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "A text of your own for this one call, such as a UUID, so that you can make it again when no answer came. For a day, a function that changes or sends something does so once for each key: while the first call goes on, the second waits for its answer, and after that it is refused with `AlreadyCalled`. After an error that says that nothing was done, the same key can be used again. What only reads takes no notice of it.",
+            "examples": ["0b6f3c1e-6a52-4f0e-9f0b-1f4f2f1f8d11"]
           }
         },
         "description": "What to give a function of a site, and where to call it.",
@@ -2413,6 +2512,146 @@
             ]
           }
         ]
+      },
+      "SiteDescription": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "What the site is called here.",
+            "examples": ["gmail"]
+          },
+          "title": {
+            "type": "string",
+            "description": "What people call it.",
+            "examples": ["Gmail"]
+          },
+          "access": {
+            "type": "string",
+            "enum": ["none", "read", "change", "ask", "send"],
+            "title": "SiteAccess",
+            "description": "What this key may do there. Each allows what comes before it as well: `none`, `read`, `change` what only the user sees, `ask` to send something to others once a person said yes, and `send`.",
+            "examples": ["ask"]
+          },
+          "about": {
+            "type": "string",
+            "description": "What is true of all of its functions, such as how things are called there.",
+            "examples": ["A conversation is given by its `threadId`."]
+          },
+          "functions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteFunction"
+            },
+            "description": "Its functions.",
+            "examples": [
+              [
+                {
+                  "name": "accounts",
+                  "level": "read",
+                  "about": "The Google accounts that the browser is signed in to.",
+                  "takes": [
+                    {
+                      "name": "limit",
+                      "required": false,
+                      "schema": {
+                        "type": "number"
+                      }
+                    }
+                  ],
+                  "answers": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "email": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            ]
+          }
+        },
+        "required": ["name", "title", "access", "about", "functions"],
+        "description": "A site with its functions."
+      },
+      "SiteFunction": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "What the function is called.",
+            "examples": ["search"]
+          },
+          "level": {
+            "type": "string",
+            "enum": ["read", "change", "send"],
+            "title": "SiteLevel",
+            "description": "What it does at most: `read`, `change` what only the user sees, or `send` something to others.",
+            "examples": ["read"]
+          },
+          "about": {
+            "type": "string",
+            "description": "What it does.",
+            "examples": ["Conversations that match a search as in Gmail."]
+          },
+          "takes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteParameter"
+            },
+            "description": "What goes into `args`, in this order."
+          },
+          "answers": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The JSON Schema of `result`. An answer may have more than it says, as functions learn to tell more. Null: the function answers with nothing.",
+            "examples": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ]
+          }
+        },
+        "required": ["name", "level", "about", "takes", "answers"],
+        "description": "A function of a site."
+      },
+      "SiteParameter": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "What it is called.",
+            "examples": ["query"]
+          },
+          "required": {
+            "type": "boolean",
+            "description": "Whether it has to be given."
+          },
+          "schema": {
+            "type": "object",
+            "description": "Its JSON Schema.",
+            "examples": [
+              {
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "required": ["name", "required", "schema"],
+        "description": "What a function takes at one place of `args`."
       },
       "Site": {
         "type": "object",

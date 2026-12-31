@@ -7,6 +7,7 @@ internal static class ApiErrors
     /// <summary>The exception for what an answer says it is.</summary>
     public static ApiException Of(ErrorAnswer answer) => answer.Text("_tag") switch
     {
+        "AlreadyCalled" => new AlreadyCalledException(answer),
         "BrowserIsPrivate" when answer.Text("id") is { } id => new BrowserIsPrivateException(answer, id),
         "BrowserNeeded" => new BrowserNeededException(answer),
         "BrowserNotFound" when answer.Text("id") is { } id => new BrowserNotFoundException(answer, id),

@@ -11,13 +11,18 @@ export interface YouTubeStudio {
   channels(): Promise<ManagedChannel[]>
   /** The channel that everything here is about. */
   channel(options?: Place): Promise<Channel>
+  /**
+   * Whether the channel is in good standing: its strikes, how far it is from earning in the YouTube Partner Program, and what YouTube lets
+   * it do.
+   */
+  status(options?: Place): Promise<ChannelStatus>
   /** Its videos, the latest first, with those that only the user sees. `total`: how many there are of them. */
   videos(options?: Search): Promise<{ videos: Video[]; total: number | null; next: string | null }>
   /** One of its videos, with all that is set of it, and what YouTube found in it that belongs to others. */
   read(video: string, options?: Place): Promise<VideoDetails>
   /**
-   * How the channel or one video does. `by` tells it apart, such as for each `day`, and without it there are no `rows`. The other options
-   * narrow it, also together, such as to the sources of one video with `{ by: 'source', video }`. YouTube has the numbers of a day about
+   * How the channel or one video does, from how often it was shown to how long it was watched. `by` tells it apart, such as for each `day`,
+   * and without it there are no `rows`. The other options narrow it, also together, such as to the sources of one video with `{ by: 'source', video }`. YouTube has the numbers of a day about
    * two days later, and those by `country` only once there are enough. What it earns with is there `by: 'earning'`.
    */
   stats(options?: StatsOptions): Promise<Stats>
@@ -53,8 +58,10 @@ export interface YouTubeStudio {
    * for. `[]` where YouTube knows of nothing.
    */
   searches(topic?: string, options?: Place): Promise<Searched[]>
-  /** The latest comments on all of the videos, or on one of them, without those of the channel itself. */
+  /** The latest comments on all of the videos, or on one of them: those of others, or with `own` those of the channel itself. */
   comments(options?: CommentsOptions): Promise<Comment[]>
+  /** The comment that is pinned above all others on a video, as people see it. Null: none is. */
+  pinnedComment(video: string, options?: Place): Promise<PinnedComment | null>
   /** The answers to a comment, the first ones first, with those of the channel itself. */
   replies(video: string, comment: string, options?: Place & { limit?: number }): Promise<Comment[]>
   /** Sends: lets everyone see a comment that YouTube holds back, one of `comments({ held: true })`. */
@@ -96,25 +103,45 @@ export interface YouTubeStudio {
   deletePlaylist(playlist: string, options?: Place): Promise<void>
   /**
    * Sends: uploads a video of the session, and sets everything about it with Studio’s own form, in the background. Only sends when
-   * others can see it, now or later: it is `private` unless given. It answers when YouTube has all of the file, and before it is processed.
+   * others can see it, now or later: it is `private` unless given. It answers when YouTube has all of the file, and before it is processed:
+   * `checks` tells of that. When the connection breaks, it goes on with the rest of the file.
    */
   upload(file: string, options: UploadOptions): Promise<VideoDetails>
   /** Sends: changes only what is given of a video or a planned live stream. Only sends when others can see it, before or after. */
   update(video: string, changes: Changes): Promise<VideoDetails>
+  /** Changes: takes the `schedule` of a video away, so that it stays private. */
+  unschedule(video: string, options?: Place): Promise<VideoDetails>
+  /**
+   * What YouTube still does with a video: processing the file, and looking in it for what belongs to others and for what advertisers don’t
+   * want. So one can upload it as `private`, wait here, and only then make it public. `wait`: for how many minutes at most, until it is
+   * `done`. Without it, this answers at once. A long video takes YouTube from 10 minutes to hours.
+   */
+  checks(video: string, options?: Place & { wait?: number }): Promise<VideoChecks>
   /**
    * Sends: shows some people one title or thumbnail and others another, and keeps the one that is watched for longest. Takes 2 or 3
    * variants, and starts once the video is public. `read` has how it goes. Only sends when others can see the video. Not every channel may:
    * the user may first have to confirm in Studio who they are.
    */
-  abTest(video: string, variants: Variant[], options?: Place): Promise<void>
+  abTest(video: string, variants: Variant[], options?: Place): Promise<VideoDetails>
+  /**
+   * Sends: gives a video one of the variants of its A/B test, by its place among them, from 0. This ends the test when it still runs, and
+   * its numbers stay. Only sends when others can see the video.
+   */
+  chooseVariant(video: string, variant: number, options?: Place): Promise<VideoDetails>
   /** Sends: ends the A/B test of a video and deletes it. The video keeps the title and thumbnail it has. Only sends when others can see it. */
-  deleteAbTest(video: string, options?: Place): Promise<void>
+  deleteAbTest(video: string, options?: Place): Promise<VideoDetails>
   /**
    * Sends: shows another video and a button to subscribe over the last seconds of a video, instead of what is there. `shows`: the address of
    * a video, the `latest` of the channel, the one that YouTube takes for the best `forViewer`, or `none` for no end screen. The video has 25
    * seconds or more. Only sends when others can see it.
    */
   endScreen(video: string, shows: string, options?: Place): Promise<VideoDetails>
+  /**
+   * Sends: gives a video an end screen of up to 4 elements, instead of what is there, and with `[]` none. One of them has to show a video or
+   * a playlist. They are there over the last 20 seconds and in places that fit together, unless given. Only sends when others can see the
+   * video.
+   */
+  setEndScreen(video: string, elements: NewEndScreenElement[], options?: Place): Promise<VideoDetails>
   /** The cards of a video: what it points to in its corner for some seconds while it plays. */
   cards(video: string, options?: Place): Promise<Card[]>
   /**
@@ -128,11 +155,26 @@ export interface YouTubeStudio {
    * Sends: gives a video subtitles in a language, instead of those that the user has there. They come from an SRT or WebVTT file of the
    * session, or from the `text` that such a file has. YouTube then works on them for a moment. Only sends when others can see the video.
    */
-  setSubtitles(video: string, language: string, from: SubtitlesFrom): Promise<void>
+  setSubtitles(video: string, language: string, from: SubtitlesFrom): Promise<Subtitles[]>
   /** Saves subtitles as a file, those of the user before YouTube’s own. `path` ends in `.srt` or `.vtt`, for one or the other form. */
   downloadSubtitles(video: string, language: string, path: string, options?: Place): Promise<void>
   /** Sends: deletes the subtitles that a video has in a language, but none of YouTube’s own. Only sends when others can see the video. */
   deleteSubtitles(video: string, language: string, options?: Place): Promise<void>
+  /** The sound of a video: its own, and that in other languages, which people hear in theirs. */
+  audioTracks(video: string, options?: Place): Promise<AudioTrack[]>
+  /**
+   * Sends: gives a video the sound of a file of the session in another language, such as MP3, WAV or M4A, instead of what the user has
+   * there. It has to be as long as the video. YouTube publishes it once it looked at it, and `audioTracks` has how that goes. Only sends
+   * when others can see the video. Not every channel may: `status` says it.
+   */
+  setAudio(video: string, language: string, file: string, options?: AudioOptions): Promise<AudioTrack[]>
+  /**
+   * Sends: lets people hear a sound that is a `draft`, such as one that YouTube dubbed by itself, or with `undo` no longer. What the user
+   * uploaded can’t become a draft again, only be deleted.
+   */
+  publishAudio(video: string, language: string, options?: Undo & AudioOptions): Promise<AudioTrack[]>
+  /** Sends: deletes the sound that a video has in another language than its own. Only sends when others can see the video. */
+  deleteAudio(video: string, language: string, options?: AudioOptions): Promise<void>
   /** Title and description of a video in other languages. YouTube shows people those in theirs. */
   translations(video: string, options?: Place): Promise<Translation[]>
   /**
@@ -229,6 +271,15 @@ export type Sort =
   | 'impressions'
   | 'clickRate'
   | 'averageSeconds'
+  | 'impressionViews'
+  | 'impressionSeconds'
+  | 'secondsPerImpression'
+  | 'shortsShown'
+  | 'shortsWatchRate'
+  | 'engagedViews'
+  | 'subscribersGained'
+  | 'subscribersLost'
+  | 'dislikes'
   | 'averagePercent'
   | 'likes'
   | 'comments'
@@ -245,8 +296,9 @@ export interface StatsOptions extends Place, Days, Only {
   earning?: string
   /**
    * `place`: where it was played, such as in the feed of Shorts or on other sites. `system`: the one of the device. `subtitles`: the
-   * language of those that were on, empty for none. `audio`: that of the sound. `titles`: that in which people saw the title. There are no
-   * `impressions` by `place` and by these languages, and only `revenue` by `earning`.
+   * language of those that were on, empty for none. `audio`: that of the sound. `titles`: that in which people saw the title. `loyalty`: how
+   * often people watched the channel lately. `subscribedFrom`: where people subscribed or left. `sharedTo`: the app or site. There are no
+   * `impressions`, nor what came of them, by `place`, by these languages and by the last two, and only `revenue` by `earning`.
    */
   by?:
     | 'day'
@@ -266,6 +318,9 @@ export interface StatsOptions extends Place, Days, Only {
     | 'audio'
     | 'titles'
     | 'earning'
+    | 'loyalty'
+    | 'subscribedFrom'
+    | 'sharedTo'
   /** Which number is to be the highest first. `views` unless given, `revenue` with `earning`, and for days, weeks and months the time. */
   sort?: Sort
   /** At most this many `rows`, up to 1000. */
@@ -308,6 +363,8 @@ export interface CommentsOptions extends Place {
   unanswered?: boolean
   /** Those that YouTube holds back until the user has looked at them. */
   held?: boolean
+  /** Those that the channel itself wrote, and only them. */
+  own?: boolean
   /** 10 unless given, and 200 at most. */
   limit?: number
 }
@@ -332,7 +389,7 @@ export interface PlaylistChanges extends Place {
 /** All of them have a title, a thumbnail or both. */
 export interface Variant {
   title?: string
-  /** A PNG or JPEG file, as for `upload`. */
+  /** A PNG or JPEG file, as for `upload`, or `current` for the one that the video has. */
   thumbnail?: string
 }
 
@@ -604,8 +661,11 @@ export interface ChannelSettings {
   banner: string | null
   /** The video on top of its page, for people who aren’t subscribed. */
   trailer: string | null
-  /** The one for subscribers. */
+  /** The one for subscribers, and its own title there, which is empty unless the user chose one. */
   featured: string | null
+  featuredTitle: string
+  /** Whether its page has a Home tab. Without it, people see the videos first. */
+  homeTab: boolean
   /** What its page shows, from top to bottom. */
   sections: Section[]
   /** What new videos have in Studio until the user changes it. `upload` doesn’t take it. Null: nothing was chosen. */
@@ -643,6 +703,9 @@ export interface SettingsChanges extends Place {
   /** The address or id of a public video of the channel, or `none`. The same goes for `featured`. */
   trailer?: string
   featured?: string
+  /** What stands above `featured`. */
+  featuredTitle?: string
+  homeTab?: boolean
   /** Only what is given of them is changed. */
   uploads?: UploadDefaults
   blockedWords?: string[]
@@ -663,9 +726,126 @@ export interface LiveStream {
 }
 
 export interface EndScreen {
-  /** Its address, or `latest` or `forViewer`. */
+  /** The first one: its address, or `latest` or `forViewer`. */
   video: string | null
   subscribe: boolean
+  elements: EndScreenElement[]
+}
+
+/** It has a `video`, a `playlist`, a `channel` or `subscribe`. */
+export interface NewEndScreenElement {
+  /** The address of a video, the `latest` of the channel, or the one that YouTube takes for the best `forViewer`. */
+  video?: string
+  /** Its address or id. Others can only open it when they can see it. */
+  playlist?: string
+  /** The id of another channel. */
+  channel?: string
+  /** The button to subscribe to the channel. */
+  subscribe?: boolean
+  /** Where it is, and how wide, in percent of the picture. */
+  left?: number
+  top?: number
+  width?: number
+  /** From and to which second of the video it is there: 5 seconds or more, and within its last 20. */
+  from?: number
+  to?: number
+}
+
+/** One with neither a `video`, a `playlist` nor a `channel`, and without `subscribe`, shows something that `setEndScreen` can’t. */
+export interface EndScreenElement {
+  video: string | null
+  playlist: string | null
+  channel: string | null
+  subscribe: boolean
+  left: number
+  top: number
+  width: number
+  from: number
+  to: number
+}
+
+/** `running`: it goes on. `unable`: YouTube couldn’t do it. */
+export type CheckState = 'running' | 'done' | 'unable'
+
+export interface VideoChecks {
+  /** Nothing goes on anymore. */
+  done: boolean
+  /** Whether YouTube is done with the file. */
+  processed: boolean
+  /** `found`: something in it belongs to others, and `copyright` of `read` says what comes of that. */
+  copyright: 'running' | 'clean' | 'found' | 'unable'
+  /** Whether it goes against the guidelines of YouTube. Null: YouTube doesn’t look for it here. */
+  guidelines: CheckState | null
+  /** Whether advertisers would want it. Null: the video doesn’t earn with ads. */
+  ads: CheckState | null
+}
+
+export interface AudioOptions extends Place {
+  /** The sound that also describes what is to be seen, for people who can’t see it. */
+  described?: boolean
+}
+
+export interface AudioTrack {
+  /** Such as `en` or `pt-BR`. */
+  language: string
+  /** Whether it is the sound of the video itself. */
+  original: boolean
+  described: boolean
+  /** Whether YouTube dubbed it by itself. */
+  automatic: boolean
+  state: 'published' | 'draft' | 'processing' | 'failed' | 'refused'
+  /** Why it is `failed` or `refused`, as YouTube calls it, such as `track length mismatch`. */
+  why: string | null
+  updated: string | null
+}
+
+/** Null: YouTube doesn’t say it. */
+export interface ChannelStatus {
+  copyright: {
+    strikes: number | null
+    /** With how many strikes YouTube closes a channel. */
+    closedAt: number | null
+    /** The videos that were taken down for it. */
+    takenDown: { id: string; title: string }[]
+  }
+  /** What goes against the Community Guidelines. */
+  guidelines: {
+    strikes: number | null
+    /** What the channel can’t do for it now, as YouTube calls it, and until when. */
+    penalty: string | null
+    until: string | null
+    /** Whether the user still has to look at one in Studio. */
+    unread: boolean
+  }
+  /** The YouTube Partner Program. It has two steps: `fanFunding`, such as memberships, and `ads`, with a part of what they earn. */
+  partner: {
+    /** Whether the channel is in it. */
+    earns: boolean
+    /** As YouTube calls it, such as `inactive pending activity`. */
+    state: string | null
+    mayApply: { fanFunding: boolean; ads: boolean }
+    has: Thresholds
+    /** What a step takes: the `subscribers`, the `uploads`, and either the `watchHours` or the `shortsViews`. */
+    needs: { fanFunding: Thresholds | null; ads: Thresholds | null }
+    /** The day until which these were counted. */
+    counted: string | null
+    /** The Google account needs it to apply. */
+    twoStepVerification: 'done' | 'missing'
+  }
+  /** Which of its features YouTube lets the channel use. The user unlocks more in Studio, in Settings, Channel, Feature eligibility. */
+  unlocked: { standard: boolean; intermediate: boolean; advanced: boolean }
+  /** Whether the channel may do what is here with `abTest` and `setAudio`. */
+  may: { abTest: boolean; dub: boolean }
+}
+
+export interface Thresholds {
+  subscribers: number | null
+  /** Hours that people watched public videos in the last 365 days, without Shorts. */
+  watchHours: number | null
+  /** Views of Shorts in the last 90 days. */
+  shortsViews: number | null
+  /** Public videos of the last 90 days. */
+  uploads: number | null
 }
 
 export interface Copyright {
@@ -692,11 +872,15 @@ export interface AbTest {
   variants: TestedVariant[]
   /** The place of the best one in `variants`, from 0. Null: there is none yet, or they do the same. */
   winner: number | null
+  /** The place of the one that the video has now. Null: it still shows all of them, or YouTube doesn’t say it. */
+  chosen: number | null
 }
 
 /** Null: YouTube doesn’t have it. Money is in US dollars, as YouTube estimates it, and null for a channel that earns nothing. */
 export interface Numbers {
   views: number | null
+  /** Those that went on after the first seconds. */
+  engagedViews: number | null
   watchedSeconds: number | null
   /** What the channel gets, of everything that it earns with. */
   revenue: number | null
@@ -712,13 +896,23 @@ export interface Numbers {
   cpm: number | null
   /** Those that came, without those that left. */
   subscribers: number | null
+  subscribersGained: number | null
+  subscribersLost: number | null
   /** How often its thumbnail was shown, and in how many of 100 times it was chosen. */
   impressions: number | null
   clickRate: number | null
+  /** The views that came from a thumbnail, how long they lasted together, and how many seconds each time it was shown brought. */
+  impressionViews: number | null
+  impressionSeconds: number | null
+  secondsPerImpression: number | null
+  /** How often its Shorts were shown in their feed, and in how many of 100 times they were watched and not swiped away. */
+  shortsShown: number | null
+  shortsWatchRate: number | null
   averageSeconds: number | null
   /** How much of a video was seen on average, of 100. */
   averagePercent: number | null
   likes: number | null
+  dislikes: number | null
   comments: number | null
   shares: number | null
 }
@@ -863,7 +1057,13 @@ export interface Comment {
   replies: number
   /** Whether the channel gave it a heart. */
   hearted: boolean
-  pinned: boolean
+}
+
+export interface PinnedComment {
+  id: string
+  author: string
+  text: string
+  byChannel: boolean
 }
 
 export interface PostedComment {

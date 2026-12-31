@@ -2,6 +2,15 @@
 
 package bromate
 
+// AlreadyCalledError says that a call with the same CallKey was made before, and did what it was to
+// do. Nothing was done this time.
+type AlreadyCalledError struct {
+	APIError `json:"-"`
+}
+
+// Unwrap lets [errors.As] find the [APIError] in it.
+func (e *AlreadyCalledError) Unwrap() error { return &e.APIError }
+
 // BrowserIsPrivateError says that the browser is private, so only devices that were let in at the
 // browser can work in it.
 type BrowserIsPrivateError struct {
@@ -255,6 +264,8 @@ func (e *WrongArgumentsError) Unwrap() error { return &e.APIError }
 // knownError is the error that an answer says it is, or nil when it is none of these.
 func knownError(tag string, problem APIError) error {
 	switch tag {
+	case "AlreadyCalled":
+		return &AlreadyCalledError{APIError: problem}
 	case "BrowserIsPrivate":
 		return &BrowserIsPrivateError{APIError: problem}
 	case "BrowserNeeded":

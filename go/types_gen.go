@@ -85,6 +85,12 @@ type NewSiteCall struct {
 	// Whether a person said yes to this call. It takes that to send something with a key that has to
 	// ask first. Optional, with [Ptr].
 	Confirmed *bool `json:"confirmed,omitzero"`
+	// A text of your own for this one call, such as a UUID, so that you can make it again when no
+	// answer came. For a day, a function that changes or sends something does so once for each key:
+	// while the first call goes on, the second waits for its answer, and after that it is refused with
+	// "AlreadyCalled". After an error that says that nothing was done, the same key can be used again.
+	// What only reads takes no notice of it. Optional.
+	CallKey string `json:"callKey,omitzero"`
 }
 
 // NewUpload is which file is to come.
@@ -194,6 +200,31 @@ type SiteAnswer struct {
 	Result json.RawMessage `json:"result"`
 }
 
+// SiteFunction is a function of a site.
+type SiteFunction struct {
+	// What the function is called.
+	Name string `json:"name"`
+	// What it does at most: "read", "change" what only the user sees, or "send" something to others.
+	Level SiteLevel `json:"level"`
+	// What it does.
+	About string `json:"about"`
+	// What goes into Args, in this order.
+	Takes []SiteParameter `json:"takes"`
+	// The JSON Schema of Result. An answer may have more than it says, as functions learn to tell more.
+	// Null: the function answers with nothing. nil if there is none.
+	Answers map[string]any `json:"answers"`
+}
+
+// SiteParameter is what a function takes at one place of Args.
+type SiteParameter struct {
+	// What it is called.
+	Name string `json:"name"`
+	// Whether it has to be given.
+	Required bool `json:"required"`
+	// Its JSON Schema.
+	Schema map[string]any `json:"schema"`
+}
+
 // Upload is where to put a file, in parts.
 type Upload struct {
 	// How many bytes of the file to put at each address. The last one gets the rest.
@@ -243,6 +274,17 @@ const (
 	HandoffStatusExpired  HandoffStatus = "expired"
 )
 
+// SiteAccess is the Access of [SiteDescription]. The API may come to have others than these.
+type SiteAccess string
+
+const (
+	SiteAccessNone   SiteAccess = "none"
+	SiteAccessRead   SiteAccess = "read"
+	SiteAccessChange SiteAccess = "change"
+	SiteAccessAsk    SiteAccess = "ask"
+	SiteAccessSend   SiteAccess = "send"
+)
+
 // ScrapeFormat is one of the Formats of [NewScrape]. The API may come to have others than these.
 type ScrapeFormat string
 
@@ -254,15 +296,13 @@ const (
 	ScrapeFormatScreenshot ScrapeFormat = "screenshot"
 )
 
-// SiteAccess is the Access of [Site]. The API may come to have others than these.
-type SiteAccess string
+// SiteLevel is the Level of [SiteFunction]. The API may come to have others than these.
+type SiteLevel string
 
 const (
-	SiteAccessNone   SiteAccess = "none"
-	SiteAccessRead   SiteAccess = "read"
-	SiteAccessChange SiteAccess = "change"
-	SiteAccessAsk    SiteAccess = "ask"
-	SiteAccessSend   SiteAccess = "send"
+	SiteLevelRead   SiteLevel = "read"
+	SiteLevelChange SiteLevel = "change"
+	SiteLevelSend   SiteLevel = "send"
 )
 
 // PageNotReadReason is the Reason of [PageNotReadError]. The API may come to have others than
@@ -292,13 +332,4 @@ const (
 	FileRefusedReasonNoTable     FileRefusedReason = "no_table"
 	FileRefusedReasonColumnTwice FileRefusedReason = "column_twice"
 	FileRefusedReasonBusy        FileRefusedReason = "busy"
-)
-
-// SiteLevel is the Needs of [SiteNotAllowedError]. The API may come to have others than these.
-type SiteLevel string
-
-const (
-	SiteLevelRead   SiteLevel = "read"
-	SiteLevelChange SiteLevel = "change"
-	SiteLevelSend   SiteLevel = "send"
 )

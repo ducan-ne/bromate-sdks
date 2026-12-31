@@ -9,6 +9,9 @@ use super::types::{BrowserAccess, FileRefusedReason, PageNotReadReason, SiteLeve
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(tag = "_tag")]
 pub enum ApiError {
+    /// A call with the same `call_key` was made before, and did what it was to do. Nothing was
+    /// done this time.
+    AlreadyCalled(AlreadyCalled),
     /// The browser is private, so only devices that were let in at the browser can work in it.
     BrowserIsPrivate(BrowserIsPrivate),
     /// No browser was given, and there isn’t exactly one online that this key may use.
@@ -65,6 +68,15 @@ pub enum ApiError {
     /// One that this version of the SDK doesn’t know.
     #[serde(other)]
     Unknown,
+}
+
+/// A call with the same `call_key` was made before, and did what it was to do. Nothing was
+/// done this time.
+#[non_exhaustive]
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+pub struct AlreadyCalled {
+    /// What is wrong, for a person to read.
+    pub message: String,
 }
 
 /// The browser is private, so only devices that were let in at the browser can work in it.

@@ -33,6 +33,9 @@ namespace Bromate;
 [JsonSerializable(typeof(SessionFile))]
 [JsonSerializable(typeof(Site))]
 [JsonSerializable(typeof(SiteAnswer))]
+[JsonSerializable(typeof(SiteDescription))]
+[JsonSerializable(typeof(SiteFunction))]
+[JsonSerializable(typeof(SiteParameter))]
 [JsonSerializable(typeof(Upload))]
 [JsonSerializable(typeof(UpsertedRows))]
 internal sealed partial class ApiJson : JsonSerializerContext;

@@ -2,7 +2,7 @@ import { type Client, pathOf, type RequestOptions } from './client.ts'
 import type { NewSiteCall, SiteAnswer } from './generated/types.ts'
 
 /** Where functions of sites are called, and how. */
-export interface SiteOptions extends RequestOptions, Omit<NewSiteCall, 'args'> {}
+export interface SiteOptions extends RequestOptions, Omit<NewSiteCall, 'args' | 'callKey'> {}
 
 /** What a script has as `page`. It stays open in the session that it was opened in. */
 export interface Page {

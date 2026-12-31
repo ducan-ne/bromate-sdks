@@ -52,6 +52,25 @@ pub enum HandoffStatus {
     Unknown(String),
 }
 
+/// One of `None`, `Read`, `Change`, `Ask`, `Send`.
+#[non_exhaustive]
+#[derive(Clone, Debug, Deserialize, Eq, Hash, PartialEq, Serialize)]
+pub enum SiteAccess {
+    #[serde(rename = "none")]
+    None,
+    #[serde(rename = "read")]
+    Read,
+    #[serde(rename = "change")]
+    Change,
+    #[serde(rename = "ask")]
+    Ask,
+    #[serde(rename = "send")]
+    Send,
+    /// One that this version of the SDK doesn’t know, as the API calls it.
+    #[serde(untagged)]
+    Unknown(String),
+}
+
 /// One of `Markdown`, `Html`, `RawHtml`, `Links`, `Screenshot`.
 #[non_exhaustive]
 #[derive(Clone, Debug, Deserialize, Eq, Hash, PartialEq, Serialize)]
@@ -71,18 +90,14 @@ pub enum ScrapeFormat {
     Unknown(String),
 }
 
-/// One of `None`, `Read`, `Change`, `Ask`, `Send`.
+/// One of `Read`, `Change`, `Send`.
 #[non_exhaustive]
 #[derive(Clone, Debug, Deserialize, Eq, Hash, PartialEq, Serialize)]
-pub enum SiteAccess {
-    #[serde(rename = "none")]
-    None,
+pub enum SiteLevel {
     #[serde(rename = "read")]
     Read,
     #[serde(rename = "change")]
     Change,
-    #[serde(rename = "ask")]
-    Ask,
     #[serde(rename = "send")]
     Send,
     /// One that this version of the SDK doesn’t know, as the API calls it.
@@ -134,21 +149,6 @@ pub enum FileRefusedReason {
     ColumnTwice,
     #[serde(rename = "busy")]
     Busy,
-    /// One that this version of the SDK doesn’t know, as the API calls it.
-    #[serde(untagged)]
-    Unknown(String),
-}
-
-/// One of `Read`, `Change`, `Send`.
-#[non_exhaustive]
-#[derive(Clone, Debug, Deserialize, Eq, Hash, PartialEq, Serialize)]
-pub enum SiteLevel {
-    #[serde(rename = "read")]
-    Read,
-    #[serde(rename = "change")]
-    Change,
-    #[serde(rename = "send")]
-    Send,
     /// One that this version of the SDK doesn’t know, as the API calls it.
     #[serde(untagged)]
     Unknown(String),
@@ -357,6 +357,9 @@ pub struct NewSiteCall {
     session_id: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     confirmed: Option<bool>,
+    #[serde(rename = "callKey")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    call_key: Option<String>,
 }
 
 impl NewSiteCall {
@@ -389,6 +392,16 @@ impl NewSiteCall {
     /// to ask first.
     pub fn confirmed(mut self, confirmed: bool) -> Self {
         self.confirmed = Some(confirmed);
+        self
+    }
+
+    /// A text of your own for this one call, such as a UUID, so that you can make it again when no
+    /// answer came. For a day, a function that changes or sends something does so once for each
+    /// key: while the first call goes on, the second waits for its answer, and after that it is
+    /// refused with `AlreadyCalled`. After an error that says that nothing was done, the same key
+    /// can be used again. What only reads takes no notice of it.
+    pub fn call_key(mut self, call_key: impl Into<String>) -> Self {
+        self.call_key = Some(call_key.into());
         self
     }
 }
@@ -542,6 +555,36 @@ pub struct SiteAnswer {
     /// What the function answered. For one that opens a page it is an object with its `url`, and
     /// the page stays open in the session.
     pub result: Value,
+}
+
+/// A function of a site.
+#[non_exhaustive]
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+pub struct SiteFunction {
+    /// What the function is called.
+    pub name: String,
+    /// What it does at most: `Read`, `Change` what only the user sees, or `Send` something to
+    /// others.
+    pub level: SiteLevel,
+    /// What it does.
+    pub about: String,
+    /// What goes into `args`, in this order.
+    pub takes: Vec<SiteParameter>,
+    /// The JSON Schema of `result`. An answer may have more than it says, as functions learn to
+    /// tell more. Null: the function answers with nothing.
+    pub answers: Option<Value>,
+}
+
+/// What a function takes at one place of `args`.
+#[non_exhaustive]
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+pub struct SiteParameter {
+    /// What it is called.
+    pub name: String,
+    /// Whether it has to be given.
+    pub required: bool,
+    /// Its JSON Schema.
+    pub schema: Value,
 }
 
 /// Where to put a file, in parts.

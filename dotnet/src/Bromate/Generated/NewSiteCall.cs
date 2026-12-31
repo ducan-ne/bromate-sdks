@@ -25,4 +25,12 @@ public sealed class NewSiteCall
     /// Whether a person said yes to this call. It takes that to send something with a key that has to ask first.
     /// </summary>
     public bool? Confirmed { get; init; }
+
+    /// <summary>
+    /// A text of your own for this one call, such as a UUID, so that you can make it again when no answer came.
+    /// For a day, a function that changes or sends something does so once for each key: while the first call goes
+    /// on, the second waits for its answer, and after that it is refused with <c>AlreadyCalled</c>. After an error
+    /// that says that nothing was done, the same key can be used again. What only reads takes no notice of it.
+    /// </summary>
+    public string? CallKey { get; init; }
 }

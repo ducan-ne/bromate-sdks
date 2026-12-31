@@ -96,6 +96,27 @@ class HandoffData(Model):
         """What the person said about it."""
 
 
+class SiteDescriptionData(Model):
+    """A site with its functions."""
+
+    def __init__(self, data: dict[str, Any]) -> None:
+        self.name: Final[str] = data["name"]
+        """What the site is called here."""
+        self.title: Final[str] = data["title"]
+        """What people call it."""
+        self.access: Final[Literal["none", "read", "change", "ask", "send"]] = data["access"]
+        """What this key may do there. Each allows what comes before it as well: `"none"`,
+        `"read"`, `"change"` what only the user sees, `"ask"` to send something to others once
+        a person said yes, and `"send"`.
+        """
+        self.about: Final[str] = data["about"]
+        """What is true of all of its functions, such as how things are called there."""
+        self.functions: Final[list[SiteFunction]] = [
+            SiteFunction(each) for each in data["functions"]
+        ]
+        """Its functions."""
+
+
 class ChangedRows(Model):
     """What came of a change to a table."""
 
@@ -205,6 +226,38 @@ class SiteAnswer(Model):
         """
 
 
+class SiteFunction(Model):
+    """A function of a site."""
+
+    def __init__(self, data: dict[str, Any]) -> None:
+        self.name: Final[str] = data["name"]
+        """What the function is called."""
+        self.level: Final[Literal["read", "change", "send"]] = data["level"]
+        """What it does at most: `"read"`, `"change"` what only the user sees, or `"send"`
+        something to others.
+        """
+        self.about: Final[str] = data["about"]
+        """What it does."""
+        self.takes: Final[list[SiteParameter]] = [SiteParameter(each) for each in data["takes"]]
+        """What goes into `args`, in this order."""
+        self.answers: Final[dict[str, Any] | None] = data["answers"]
+        """The JSON Schema of `result`. An answer may have more than it says, as functions learn
+        to tell more. Null: the function answers with nothing.
+        """
+
+
+class SiteParameter(Model):
+    """What a function takes at one place of `args`."""
+
+    def __init__(self, data: dict[str, Any]) -> None:
+        self.name: Final[str] = data["name"]
+        """What it is called."""
+        self.required: Final[bool] = data["required"]
+        """Whether it has to be given."""
+        self.schema: Final[dict[str, Any]] = data["schema"]
+        """Its JSON Schema."""
+
+
 class Upload(Model):
     """Where to put a file, in parts."""
 
@@ -215,6 +268,16 @@ class Upload(Model):
         """How many bytes of the file to put at each address. The last one gets the rest."""
         self.urls: Final[list[str]] = data["urls"]
         """One address for each part, in order. They work for an hour."""
+
+
+class AlreadyCalled(TypedDict):
+    """A call with the same `call_key` was made before, and did what it was to do. Nothing was
+    done this time.
+    """
+
+    _tag: Literal["AlreadyCalled"]
+    message: str
+    """What is wrong, for a person to read."""
 
 
 class BrowserIsPrivate(TypedDict):
