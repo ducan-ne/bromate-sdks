@@ -3,7 +3,7 @@
     <IsPackable>true</IsPackable>
     <PackageId>Bromate</PackageId>
     <Authors>Bromate</Authors>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <Description>Work in the browsers of the people in your Bromate workspace, from your own programs</Description>
     <PackageTags>agents;automation;browser;cdp;playwright</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
