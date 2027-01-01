@@ -112,7 +112,6 @@ export interface PlaceDetails extends Place {
   description: string | null
   /** Such as `7PH72VF5+P25`. */
   plusCode: string | null
-  timeZone: string | null
   /** The next seven days. `hours`: as `9 AM–5 PM`, or a word such as `Closed`. `note`: such as a holiday. */
   week: { date: string; day: string; hours: string[]; note: string | null }[]
   /** How busy it usually is, from 0 to 100, at each hour. `day`: 1 is Monday. */

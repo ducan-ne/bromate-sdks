@@ -199,8 +199,25 @@ export interface More {
   user(
     /** Reddit username (no `u/` prefix needed) */
     username: string,
-  ): Promise<Record<string, unknown>>
+  ): Promise<{
+    username: unknown
+    postKarma: unknown
+    commentKarma: unknown
+    totalKarma: unknown
+    accountCreated: unknown
+  }>
 
   /** Show the currently logged-in Reddit user */
-  whoami(): Promise<Record<string, unknown>>
+  whoami(): Promise<{
+    username: unknown
+    postKarma: unknown
+    commentKarma: unknown
+    totalKarma: unknown
+    accountCreated: unknown
+    gold: unknown
+    mod: unknown
+    verifiedEmail: unknown
+    hasMail: unknown
+    inboxCount: unknown
+  }>
 }

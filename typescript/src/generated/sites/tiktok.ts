@@ -568,8 +568,6 @@ export interface Sound {
   duration: number
   /** How many videos have it. */
   used: number
-  /** Whether it may be used in advertising. */
-  commercial: boolean
   /** Its file, which works for some hours. */
   file: string | null
 }

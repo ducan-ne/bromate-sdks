@@ -273,7 +273,6 @@ export type Sort =
   | 'averageSeconds'
   | 'impressionViews'
   | 'impressionSeconds'
-  | 'secondsPerImpression'
   | 'shortsShown'
   | 'shortsWatchRate'
   | 'engagedViews'
@@ -897,10 +896,9 @@ export interface Numbers {
   /** How often its thumbnail was shown, and in how many of 100 times it was chosen. */
   impressions: number | null
   clickRate: number | null
-  /** The views that came from a thumbnail, how long they lasted together, and how many seconds each time it was shown brought. */
+  /** The views that came from a thumbnail, and how long they lasted together. */
   impressionViews: number | null
   impressionSeconds: number | null
-  secondsPerImpression: number | null
   /** How often its Shorts were shown in their feed, and in how many of 100 times they were watched and not swiped away. */
   shortsShown: number | null
   shortsWatchRate: number | null

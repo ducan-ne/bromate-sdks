@@ -125,14 +125,15 @@ export interface User extends Person {
   picture: string | null
   followers: number | null
   following: number | null
-  pins: number | null
-  boards: number | null
   /** By the user. */
   followed: boolean
 }
 
+export interface FoundPerson extends Person {
+  followers: number | null
+}
 export interface People {
-  people: (Person & { followers: number | null; pins: number | null; boards: number | null })[]
+  people: FoundPerson[]
   next: string | null
 }
 
@@ -147,7 +148,6 @@ export interface Pin {
   /** The address of the picture. That of a video is one of its frames. */
   image: string | null
   isVideo: boolean
-  createdAt: string | null
 }
 
 export interface Pins {
@@ -162,8 +162,6 @@ export interface FullPin extends Pin {
   /** Of the video. One that ends in `.m3u8` comes in pieces. */
   video: string | null
   section: { id: string; name: string } | null
-  /** By everyone who has this pin. */
-  saves: number | null
   comments: number | null
 }
 

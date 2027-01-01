@@ -47,8 +47,7 @@ export interface Model {
 }
 
 export interface UsageWindow {
-  left: number | null
-  total: number | null
+  /** From 0 to 1. */
   used: number | null
   /** Unix timestamp in seconds when this window resets, or null before it starts. */
   resets: number | null
