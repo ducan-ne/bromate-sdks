@@ -89,11 +89,12 @@ Connect with `connectOverCDP(address, { isLocal: true })`. Playwright uploads fi
 
 ## The key
 
-You make a key under “Who has access” in Bromate, where you also choose which browsers it is for and what it may do there. `bromate login`
-asks for it, checks it, and saves it in `~/.config/bromate`, or where `XDG_CONFIG_HOME` or Windows (`%APPDATA%`) has such files. Only you can read
-it there. `bromate logout` removes it, with the keys of private browsers.
+`bromate login` opens Bromate in your browser, where you allow it. That makes a key with full access, which you can change or disconnect under “Who has
+access” in Bromate. It is saved in `~/.config/bromate`, or where `XDG_CONFIG_HOME` or Windows (`%APPDATA%`) has such files. Only you can read it there.
+`bromate logout` removes it, with the keys of private browsers.
 
-Where nobody can type, pipe it in with `bromate login < key.txt`, or set `BROMATE_API_KEY`, which wins over what was saved.
+`bromate login --key` asks for a key that you made instead: one that may do less, or on a computer that you work on over SSH, which your browser can't
+reach. Where nobody can type, pipe it in with `bromate login < key.txt`, or set `BROMATE_API_KEY`, which wins over what was saved.
 `BROMATE_BASE_URL` is where the API is, if not at `https://api.bromate.co`. A login remembers it.
 
 ## In scripts
