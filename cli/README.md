@@ -36,7 +36,8 @@ bromate gmail send --to ana@example.com --subject Lunch --text 'At one?'
 bromate docs export "$document" --output report.pdf
 ```
 
-`bromate gmail --help` lists those of Gmail, and `bromate gmail send --help` says what one takes. Lists and objects are JSON.
+`bromate gmail --help` lists those of Gmail, and `bromate gmail send --help` says what one takes. Lists and objects are JSON. `bromate gmail schema search` prints what that
+function takes and answers with, as JSON Schemas.
 
 If the key has to ask before it sends, you see what it is about to send, and answer `y/N`. Without a terminal it fails instead, and `--yes`
 says that a person agreed. Nothing is ever sent twice: after the error `MaybeSent`, look on the site first.

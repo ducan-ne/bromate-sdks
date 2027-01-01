@@ -25,7 +25,7 @@ export interface Pinterest {
   boardPins(board: string, options?: Paging & { section?: string }): Promise<Pins>
   /** The parts that a board is divided into. */
   boardSections(board: string, options?: Paging): Promise<Sections>
-  /** A pin, with what the lists don't have: its link, and how often it was saved. */
+  /** A pin, with what the lists don't have: its link, its video and how many comments it has. */
   read(pin: string): Promise<FullPin>
   /** What people said about a pin. It is the same for all who saved it. */
   comments(pin: string, options?: Paging): Promise<Comments>
