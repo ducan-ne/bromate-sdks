@@ -1,6 +1,6 @@
 {
   "name": "bromate-cli",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Work in the browsers of the people in your Bromate workspace, from a shell or a script",
   "keywords": [
     "agents",
