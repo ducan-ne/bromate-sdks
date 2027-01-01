@@ -268,8 +268,6 @@ export interface Standing {
   /** Whether it broke rules that it has to keep to earn money. */
   violations: boolean | null
   monetization: {
-    /** As Facebook calls it, such as `eligible`. */
-    state: string | null
     /** What Facebook tells the user about it, in their language. */
     title: string | null
     text: string | null
@@ -280,8 +278,6 @@ export interface Standing {
     /** Facebook’s program for those who make content. */
     program: 'active' | 'invited' | 'none'
   }
-  /** Whether it can have A/B tests. */
-  abTests: boolean | null
 }
 
 /** Null: Facebook doesn’t say it. */
@@ -319,13 +315,12 @@ export interface PostReactions {
   angry: number
 }
 
-/** `p25`, `p50` and `p75` are of the other posts of the page: a quarter, half and three quarters of them had fewer views by then. */
+/** `p25` and `p75` are of the other posts of the page: a quarter and three quarters of them had fewer views by then. */
 export interface Pace {
   /** Since it was posted. The first ones are 15 minutes apart. */
   hours: number
   views: number | null
   p25: number | null
-  p50: number | null
   p75: number | null
 }
 

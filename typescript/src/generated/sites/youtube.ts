@@ -180,8 +180,6 @@ export interface ChannelAbout {
   views: number | null
   videoCount: number | null
   links: { title: string; url: string }[]
-  /** Keywords that the channel gave itself. */
-  tags: string[]
 }
 
 export interface Post {
@@ -235,9 +233,6 @@ export interface VideoDetails {
   thumbnail: string | null
   live: boolean
   short: boolean
-  category: string | null
-  /** Keywords that the channel gave it. Viewers don’t see them. */
-  tags: string[]
   /** Where each begins. YouTube makes them itself for some videos. */
   chapters: { seconds: number; title: string }[]
   /** How often each part is watched again, from 0 to 1 for the most replayed. The parts are equally long, and usually 100. */

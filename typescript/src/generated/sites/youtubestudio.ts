@@ -165,7 +165,7 @@ export interface YouTubeStudio {
   /**
    * Sends: gives a video the sound of a file of the session in another language, such as MP3, WAV or M4A, instead of what the user has
    * there. It has to be as long as the video. YouTube publishes it once it looked at it, and `audioTracks` has how that goes. Only sends
-   * when others can see the video. Not every channel may: `status` says it.
+   * when others can see the video. Not every channel may.
    */
   setAudio(video: string, language: string, file: string, options?: AudioOptions): Promise<AudioTrack[]>
   /**
@@ -821,8 +821,6 @@ export interface ChannelStatus {
   partner: {
     /** Whether the channel is in it. */
     earns: boolean
-    /** As YouTube calls it, such as `inactive pending activity`. */
-    state: string | null
     mayApply: { fanFunding: boolean; ads: boolean }
     has: Thresholds
     /** What a step takes: the `subscribers`, the `uploads`, and either the `watchHours` or the `shortsViews`. */
@@ -834,8 +832,6 @@ export interface ChannelStatus {
   }
   /** Which of its features YouTube lets the channel use. The user unlocks more in Studio, in Settings, Channel, Feature eligibility. */
   unlocked: { standard: boolean; intermediate: boolean; advanced: boolean }
-  /** Whether the channel may do what is here with `abTest` and `setAudio`. */
-  may: { abTest: boolean; dub: boolean }
 }
 
 export interface Thresholds {
